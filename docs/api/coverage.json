@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "retrievedOn": "2026-11-25",
+  "retrievedOn": "2026-11-30",
   "scope": "Official documentation snapshot; availability and authorization require individual review.",
   "fingerprintFormat": "markdown-section",
   "sources": [
@@ -193,8 +193,8 @@
       "sha256": "871f018dd1549a0ea8c8339c2ab6904309ec9a22446d4df619c5b437f5672624"
     },
     {
-      "url": "https://dev.twitch.tv/docs/authentication/scopes/",
-      "sha256": "28892571599bf33f12808a9eabef1503965b70f64be1e7a7bf95cb59be663573"
+      "url": "https://dev.twitch.tv/docs/authentication/scopes.md",
+      "sha256": "7bc8d8e945cdd9a5b00d61a1ba1ec6179d3bcb4946a0d71d9052a1cb07175956"
     }
   ],
   "helix": [
