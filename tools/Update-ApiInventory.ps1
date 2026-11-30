@@ -4,32 +4,23 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $directory = Join-Path $root 'docs/api'
 # The API and EventSub references are split into one page per resource, listed by an index page. Twitch publishes a
-# Markdown copy of every page (no site chrome, no build stamps), so the importer reads those. The scopes page keeps its
-# HTML table.
+# Markdown copy of every page (no site chrome, no build stamps), so the importer reads those, the scopes page included.
+# The HTML pages load assets with content-hashed names, so their hash changes on every site rebuild.
 $site = 'https://dev.twitch.tv/docs/'
 $references = [ordered]@{
     helix = 'api/reference'
     eventsub = 'eventsub/reference'
 }
-$scopesUrl = $site + 'authentication/scopes/'
+$scopesUrl = $site + 'authentication/scopes.md'
+$scopesPath = Join-Path $directory 'scopes-reference.md'
 # Stored in the manifest; fingerprints are only comparable when both runs computed them the same way.
 $fingerprintFormat = 'markdown-section'
-function Plain([string]$html) {
-    return [System.Net.WebUtility]::HtmlDecode([regex]::Replace($html, '<[^>]+>', '')).Trim()
-}
 function ReadText([string]$path) {
     # Git may check the pages out with CRLF line endings; hashes and parsing must not depend on that.
     return (Get-Content -LiteralPath $path -Raw -Encoding utf8) -replace "`r`n", "`n"
 }
 function Sha([string]$text) {
     return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($text))).ToLowerInvariant()
-}
-function PageHash([string]$path) {
-    # Every site rebuild restamps the publish dates in an HTML page head; drop them so only content changes alter the hash.
-    $text = ReadText $path
-    $text = [regex]::Replace($text, '<meta property="article:[a-z_]+_time" content="[^"]*">', '')
-    $text = [regex]::Replace($text, '"date(?:Modified|Published)":"[^"]*"', '')
-    return Sha $text
 }
 function IndexPath([string]$name) { Join-Path $directory "$name-reference.md" }
 function PagePath([string]$name, [string]$page) { Join-Path $directory "$name/$page.md" }
@@ -110,9 +101,9 @@ if ($Download) {
         Get-ChildItem -LiteralPath $folder -Filter '*.md' | Where-Object { $_.BaseName -notin $pages } | Remove-Item
         foreach ($page in $pages) { Invoke-WebRequest -Uri ($site + $references[$name] + "/$page.md") -OutFile (PagePath $name $page) }
     }
-    Invoke-WebRequest -Uri $scopesUrl -OutFile (Join-Path $directory 'scopes-reference.html')
+    Invoke-WebRequest -Uri $scopesUrl -OutFile $scopesPath
 }
-foreach ($path in @((IndexPath 'helix'), (IndexPath 'eventsub'), (Join-Path $directory 'scopes-reference.html'))) {
+foreach ($path in @((IndexPath 'helix'), (IndexPath 'eventsub'), $scopesPath)) {
     if (!(Test-Path -LiteralPath $path)) { throw "Missing $path. Run with -Download." }
 }
 $endpoints = @(
@@ -156,10 +147,10 @@ $events = @(
         }
     }
 )
-$scopeHtml = Get-Content (Join-Path $directory 'scopes-reference.html') -Raw
+# Each scope is a list item: - `scope:name` — description, followed by indented Twitch API/EventSub lines.
 $scopeNames = @(
-    [regex]::Matches($scopeHtml, '(?s)<tr>\s*<td[^>]*>(.*?)</td>') |
-        ForEach-Object { Plain $_.Groups[1].Value } |
+    [regex]::Matches((ReadText $scopesPath), '(?m)^- `([^`]+)`') |
+        ForEach-Object { $_.Groups[1].Value } |
         Where-Object { $_ -match '^[a-z]+(?::[a-z_]+){1,2}$' } |
         Sort-Object -Unique
 )
@@ -203,13 +194,13 @@ foreach ($name in $references.Keys) {
     $sourceFiles[$site + $references[$name] + '.md'] = IndexPath $name
     foreach ($page in @((IndexEntries $name).page | Select-Object -Unique)) { $sourceFiles[$site + $references[$name] + "/$page.md"] = PagePath $name $page }
 }
-$sourceFiles[$scopesUrl] = Join-Path $directory 'scopes-reference.html'
+$sourceFiles[$scopesUrl] = $scopesPath
 $manifest = [ordered]@{
     schemaVersion = 1
     retrievedOn = [DateTime]::UtcNow.ToString('yyyy-MM-dd')
     scope = 'Official documentation snapshot; availability and authorization require individual review.'
     fingerprintFormat = $fingerprintFormat
-    sources = @($sourceFiles.Keys | ForEach-Object { [ordered]@{ url = $_; sha256 = PageHash $sourceFiles[$_] } })
+    sources = @($sourceFiles.Keys | ForEach-Object { [ordered]@{ url = $_; sha256 = Sha (ReadText $sourceFiles[$_]) } })
     helix = $endpoints
     eventsub = $events
     scopes = $scopeNames
