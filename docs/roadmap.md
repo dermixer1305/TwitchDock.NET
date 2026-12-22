@@ -34,7 +34,7 @@ The [project plan](project-plan.md) targets a complete, stable SDK. The current 
 - Pinned official documentation inventory (2026-10-09): 149 Helix endpoints, 83 EventSub type/versions, 81 scopes, all reviewed for availability and authorization.
 - Every inventory entry meets the definition of done, including beta (Guest Star) and deprecated (Tags) APIs, which are clearly marked.
 - All OAuth flows including device code polling and OpenID Connect, hosted token validation, typed EventSub with router and webhook handler, chat over EventSub and IRC, dependency injection.
-- Quality gates: unit and contract tests on both frameworks, Twitch CLI integration tests, public API snapshots, AOT analyzers and native AOT smoke runs, coverage release gate, weekly API drift check, Dependabot.
+- Quality gates: unit and contract tests on both frameworks, Twitch CLI integration tests, public API snapshots, AOT analyzers and native AOT smoke runs, coverage release gate, daily API drift check, Dependabot.
 - Documentation for every group, samples and release process.
 - Selected real-credential API/authentication/chat checks ([report](live-verification.md)), bilingual beginner tutorials and interactive chat login.
 - Public [GitHub repository](https://github.com/dermixer1305/TwitchDock.NET), package repository metadata and private vulnerability reporting.
@@ -49,7 +49,7 @@ These steps need the maintainer's accounts; the checklist with details is in [re
 
 ## After 1.0.0
 
-- **Maintenance through API drift**: the weekly `api-drift` workflow compares the inventory with the live documentation. A changed endpoint is reset to needs-review, a new one is added as inventoried, a removed one stops the importer for manual review; any drift fails the job and shows the diff. Each change is implemented, tested, documented and marked complete with evidence before the next release.
+- **Maintenance through API drift**: the daily `api-drift` workflow compares the inventory with the live documentation. A changed endpoint is reset to needs-review, a new one is added as inventoried, a removed one stops the importer for manual review; any drift fails the job and shows the diff. Each change is implemented, tested, documented and marked complete with evidence before the next release.
 - **Twitch deprecations** become `[Obsolete]` members in a minor release and are removed only in a major release (see [versioning](releases.md#versioning)).
 - **Dependencies** are updated through Dependabot pull requests for NuGet packages and GitHub Actions.
 - Candidates that are not scheduled: a pluggable durable store for webhook deduplication and an optional ASP.NET Core integration package.
