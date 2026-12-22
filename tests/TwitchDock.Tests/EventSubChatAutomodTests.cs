@@ -142,6 +142,18 @@ public sealed class EventSubChatAutomodTests
         Assert.Null(Assert.Single(chat.Message.Fragments).Gif);
     }
 
+    [Theory]
+    [InlineData("decimal_places")]
+    [InlineData("decimal_place")]
+    public void CharityAmountReadsTheCorrectedAndTheOldDecimalFieldName(string name)
+    {
+        var amount = JsonSerializer.Deserialize("{\"value\":550,\"" + name + "\":2,\"currency\":\"USD\"}", EventSubEventsJsonContext.Default.ChatNotificationCharityAmount)!;
+        Assert.Equal(2, amount.DecimalPlaces);
+#pragma warning disable CS0618 // DecimalPlace is obsolete; it stays an alias.
+        Assert.Equal(2, amount.DecimalPlace);
+#pragma warning restore CS0618
+    }
+
     [Fact]
     public void ChatNotificationContractPreservesEveryNoticeVariant()
     {
@@ -149,13 +161,13 @@ public sealed class EventSubChatAutomodTests
         Assert.Equal("resub", notice.NoticeType);
         Assert.Equal((ChatNotificationKind.Resub, false), (notice.Kind, notice.IsSharedChat));
         Assert.Null(notice.Resub!.StreakMonths);
-        Assert.Equal(("1000", true), (notice.Resub.SubTier, notice.Resub.IsGift));
+        Assert.Equal(("1000", true, true), (notice.Resub.SubTier, notice.Resub.IsGift, notice.Resub.IsFreeTrial));
         Assert.Null(notice.SubGift!.CumulativeTotal);
         Assert.Equal(25, notice.CommunitySubGift!.CumulativeTotal);
         Assert.Null(notice.GiftPaidUpgrade!.GifterUserId);
         Assert.Equal(1234, notice.Raid!.ViewerCount);
         Assert.NotNull(notice.Unraid);
-        Assert.Equal((550, 2, "USD"), (notice.CharityDonation!.Amount.Value, notice.CharityDonation.Amount.DecimalPlace, notice.CharityDonation.Amount.Currency));
+        Assert.Equal((550, 2, "USD"), (notice.CharityDonation!.Amount.Value, notice.CharityDonation.Amount.DecimalPlaces, notice.CharityDonation.Amount.Currency));
         Assert.Equal((7, 450), (notice.WatchStreak!.StreakCount, notice.WatchStreak.ChannelPointsAwarded));
         Assert.Equal(1000, notice.BitsBadgeTier!.Tier);
         Assert.Null(notice.SharedChatResub!.IsPrime);

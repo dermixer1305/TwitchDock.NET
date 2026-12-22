@@ -185,9 +185,9 @@
       ]
     },
     "notice_type": "resub",
-    "sub": { "sub_tier": "1000", "is_prime": true, "duration_months": 1 },
+    "sub": { "sub_tier": "1000", "is_prime": true, "duration_months": 1, "is_free_trial": false },
     "resub": {
-      "cumulative_months": 10, "duration_months": 0, "streak_months": null, "sub_tier": "1000", "is_prime": false, "is_gift": true,
+      "cumulative_months": 10, "duration_months": 0, "streak_months": null, "sub_tier": "1000", "is_prime": false, "is_gift": true, "is_free_trial": true,
       "gifter_is_anonymous": false, "gifter_user_id": "555", "gifter_user_name": "Gifter", "gifter_user_login": "gifter"
     },
     "sub_gift": {
@@ -202,7 +202,7 @@
     "unraid": {},
     "announcement": { "color": "PRIMARY" },
     "bits_badge_tier": { "tier": 1000 },
-    "charity_donation": { "charity_name": "Example Charity", "amount": { "value": 550, "decimal_place": 2, "currency": "USD" } },
+    "charity_donation": { "charity_name": "Example Charity", "amount": { "value": 550, "decimal_places": 2, "currency": "USD" } },
     "watch_streak": { "streak_count": 7, "channel_points_awarded": 450 },
     "modiversary": { "months": 12 },
     "gifted_drops_summary": { "recipient_count": 20 },
@@ -223,7 +223,7 @@
     "shared_chat_unraid": {},
     "shared_chat_announcement": { "color": "BLUE" },
     "shared_chat_bits_badge_tier": { "tier": 100 },
-    "shared_chat_charity_donation": { "charity_name": "Other Charity", "amount": { "value": 1000, "decimal_place": 0, "currency": "JPY" } },
+    "shared_chat_charity_donation": { "charity_name": "Other Charity", "amount": { "value": 1000, "decimal_places": 0, "currency": "JPY" } },
     "shared_chat_modiversary": { "months": 24 },
     "shared_chat_gifted_drops_summary": { "recipient_count": 2 },
     "source_broadcaster_user_id": "112233", "source_broadcaster_user_login": "streamer33", "source_broadcaster_user_name": "streamer33",

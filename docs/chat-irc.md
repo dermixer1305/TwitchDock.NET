@@ -65,7 +65,7 @@ If Twitch replies `CAP * NAK`, `RunAsync` throws `TwitchIrcException`. An empty 
 | Command | View | Highlights |
 |---|---|---|
 | `PRIVMSG` | `IrcChatMessage` | `Text` (with `IsAction` for `/me`, wrapper removed), `MessageId`, `UserId`, `UserLogin`, `DisplayName`, `Color`, `Badges`, `BadgeInfo`, `Emotes`, `Bits`, `IsFirstMessage`, `IsModerator`/`IsSubscriber`/`IsVip`/`IsBroadcaster`, `MsgId`, `Reply` (`reply-parent-*`, `reply-thread-parent-*`), `Source` (shared chat `source-*`), `SentAt` |
-| `USERNOTICE` | `IrcUserNotice` | `Kind` (`IrcUserNoticeKind`: `Sub`, `Resub`, `SubGift`, `Raid`, `Announcement`, `ViewerMilestone`, ..., `Unknown`), `MsgId` (the raw text), `Parameters` (all `msg-param-*` tags without the prefix; names in `IrcUserNoticeParameters`), `TryGetInt32Parameter`, `SystemMessage`, optional `Text`, `Source.MsgId` |
+| `USERNOTICE` | `IrcUserNotice` | `Kind` (`IrcUserNoticeKind`: `Sub`, `Resub`, `SubGift`, `Raid`, `Announcement`, `ViewerMilestone`, ..., `Unknown`), `MsgId` (the raw text), `Parameters` (all `msg-param-*` tags without the prefix; names in `IrcUserNoticeParameters`, for example `IsFreeTrial`, which is `true` on `sub`/`resub` when a free trial starts), `TryGetInt32Parameter`, `SystemMessage`, optional `Text`, `Source.MsgId` |
 | `NOTICE` | `IrcNotice` | `MsgId`, `Text`, `Channel` (null for `*`) |
 | `CLEARCHAT` | `IrcClearChat` | `TargetLogin`, `TargetUserId`, `BanDuration`, `IsPermanentBan`, `IsChatCleared` |
 | `CLEARMSG` | `IrcClearMessage` | `TargetMessageId`, `Login`, `Text` |

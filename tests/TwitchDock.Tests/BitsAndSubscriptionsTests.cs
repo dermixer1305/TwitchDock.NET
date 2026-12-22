@@ -48,6 +48,7 @@ public sealed class BitsAndSubscriptionsTests
         var full = await client.GetBroadcasterSubscriptionsAsync(new() { BroadcasterId = "1", First = 100, Before = "previous" });
         Assert.Equal(6, full.Points);
         Assert.Equal("", full.Data.Single().GifterId);
+        Assert.True(full.Data.Single().IsFreeTrial);
         var filtered = await client.GetBroadcasterSubscriptionsAsync(new() { BroadcasterId = "1", UserIds = ["2", "3"], First = 1 });
         Assert.Null(filtered.Points);
         Assert.Null(filtered.Total);
@@ -61,6 +62,7 @@ public sealed class BitsAndSubscriptionsTests
         var page = JsonSerializer.Deserialize("{\"data\":[{\"broadcaster_id\":\"1\",\"broadcaster_login\":\"example\",\"broadcaster_name\":\"Example\",\"is_gift\":false,\"tier\":\"1000\"}]}", HelixJsonContext.Default.HelixPageUserSubscription)!;
         var subscription = page.Data.Single();
         Assert.False(subscription.IsGift);
+        Assert.False(subscription.IsFreeTrial);
         Assert.Null(subscription.GifterId);
         Assert.Null(subscription.GifterLogin);
         Assert.Null(subscription.GifterName);

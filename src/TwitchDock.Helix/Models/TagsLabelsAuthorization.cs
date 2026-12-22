@@ -41,10 +41,53 @@ public sealed class UserAuthorization
 
 public sealed class GetCustomPowerUpsRequest
 {
-    /// <summary>Must match the token user.</summary>
+    /// <summary>Must match the token user when a user token is used.</summary>
     public required string BroadcasterId { get; init; }
     /// <summary>Up to 50 Power-up IDs. If none are found, Twitch returns 404.</summary>
     public IReadOnlyList<string> Ids { get; init => field = value ?? []; } = [];
+    /// <summary>True returns only the Power-ups that this client ID created and may manage. Twitch defaults to false.</summary>
+    public bool? OnlyManageableRewards { get; init; }
+}
+
+/// <summary>Optional custom Power-up settings. Null omits a field; false and zero are serialized explicitly.</summary>
+public abstract class CustomPowerUpOptions
+{
+    /// <summary>At most 200 characters; shown when <see cref="IsUserInputRequired"/> is true.</summary>
+    public string? Prompt { get; init; }
+    public bool? IsEnabled { get; init; }
+    /// <summary>A color such as #9147FF.</summary>
+    public string? BackgroundColor { get; init; }
+    public bool? IsUserInputRequired { get; init; }
+    /// <summary>When true, <see cref="MaxPerStream"/> is required.</summary>
+    public bool? IsMaxPerStreamEnabled { get; init; }
+    public long? MaxPerStream { get; init; }
+    /// <summary>When true, <see cref="MaxPerUserPerStream"/> is required.</summary>
+    public bool? IsMaxPerUserPerStreamEnabled { get; init; }
+    public long? MaxPerUserPerStream { get; init; }
+    /// <summary>When true, <see cref="GlobalCooldownSeconds"/> is required.</summary>
+    public bool? IsGlobalCooldownEnabled { get; init; }
+    /// <summary>1 to 604800 seconds (7 days). The Creator Dashboard shows whole minutes.</summary>
+    public long? GlobalCooldownSeconds { get; init; }
+}
+
+/// <summary>Public beta.</summary>
+public sealed class CreateCustomPowerUpRequest : CustomPowerUpOptions
+{
+    /// <summary>1 to 45 characters, unique (case-insensitive) among the broadcaster's custom Power-ups.</summary>
+    public required string Title { get; init; }
+    /// <summary>The price: 10 to 10000 Bits.</summary>
+    public required long Bits { get; init; }
+}
+
+/// <summary>Public beta. Set only the fields to change.</summary>
+public sealed class UpdateCustomPowerUpRequest : CustomPowerUpOptions
+{
+    /// <summary>1 to 45 characters, unique (case-insensitive) among the broadcaster's custom Power-ups.</summary>
+    public string? Title { get; init; }
+    /// <summary>The price: 10 to 10000 Bits.</summary>
+    public long? Bits { get; init; }
+    /// <summary>Viewers can't redeem a paused Power-up.</summary>
+    public bool? IsPaused { get; init; }
 }
 
 /// <summary>A custom Bits Power-up. Image, limit and cooldown objects share the custom reward wire shapes.</summary>

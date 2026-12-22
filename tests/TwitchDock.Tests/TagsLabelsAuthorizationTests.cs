@@ -1,5 +1,6 @@
 using System.Net;
 using System.Reflection;
+using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using TwitchDock.Core;
 using TwitchDock.Helix;
@@ -31,6 +32,8 @@ public sealed class TagsLabelsAuthorizationTests
         yield return ["get-content-classification-labels", HelixJsonContext.Default.HelixPageContentClassificationLabel];
         yield return ["get-authorization-by-user", HelixJsonContext.Default.HelixPageUserAuthorization];
         yield return ["get-custom-power-up", HelixJsonContext.Default.HelixPageCustomPowerUp];
+        yield return ["create-custom-power-up", HelixJsonContext.Default.HelixPageCustomPowerUp];
+        yield return ["update-custom-power-up", HelixJsonContext.Default.HelixPageCustomPowerUp];
     }
 
     [Theory]
@@ -168,9 +171,9 @@ public sealed class TagsLabelsAuthorizationTests
     [Fact]
     public async Task CustomPowerUpsSendBroadcasterAndIdsAndExposeSettings()
     {
-        using var http = Respond("/helix/bits/custom_power_ups", "?broadcaster_id=274637212&id=92af127c-7326-4483-a52b-b0da0be61c02&id=b2", "get-custom-power-up");
+        using var http = Respond("/helix/bits/custom_power_ups", "?broadcaster_id=274637212&id=92af127c-7326-4483-a52b-b0da0be61c02&id=b2&only_manageable_rewards=true", "get-custom-power-up");
         var token = new AccessToken("user", scopes: [TwitchScopes.BitsRead], kind: TwitchTokenKind.User, userId: "274637212");
-        var powerUps = (await Client(http, token).Bits.GetCustomPowerUpsAsync(new() { BroadcasterId = "274637212", Ids = ["92af127c-7326-4483-a52b-b0da0be61c02", "b2"] })).Data;
+        var powerUps = (await Client(http, token).Bits.GetCustomPowerUpsAsync(new() { BroadcasterId = "274637212", Ids = ["92af127c-7326-4483-a52b-b0da0be61c02", "b2"], OnlyManageableRewards = true })).Data;
         var first = powerUps[0];
         Assert.Equal((100L, "Which game?", "#00E5CB"), (first.Bits, first.Prompt, first.BackgroundColor));
         Assert.Equal("https://example.org/power-up-56.png", first.Image!.Url2x);
@@ -189,34 +192,159 @@ public sealed class TagsLabelsAuthorizationTests
     }
 
     [Fact]
-    public async Task CustomPowerUpsRequireBroadcasterTokenWithBitsReadAndAtMostFiftyIds()
+    public async Task CustomPowerUpsRequireABroadcasterGrantWithEitherScopeAndAtMostFiftyIds()
     {
         var calls = 0;
         using var http = Count(() => calls++, "{\"data\":[]}");
         var owner = Client(http, new("user", scopes: [TwitchScopes.BitsRead], kind: TwitchTokenKind.User, userId: "1")).Bits;
         var ids = Enumerable.Range(1, 50).Select(i => i.ToString()).ToArray();
         await owner.GetCustomPowerUpsAsync(new() { BroadcasterId = "1", Ids = ids });
+        await Client(http, new("app", kind: TwitchTokenKind.App)).Bits.GetCustomPowerUpsAsync(new() { BroadcasterId = "1" });
+        await Client(http, new("user", scopes: [TwitchScopes.ChannelManagePowerUps], kind: TwitchTokenKind.User, userId: "1")).Bits.GetCustomPowerUpsAsync(new() { BroadcasterId = "1" });
         foreach (var token in new AccessToken[]
         {
-            new("app", kind: TwitchTokenKind.App), new("user", scopes: [], kind: TwitchTokenKind.User, userId: "1"),
+            new("user", scopes: [], kind: TwitchTokenKind.User, userId: "1"),
             new("other", scopes: [TwitchScopes.BitsRead], kind: TwitchTokenKind.User, userId: "2")
         })
             await Assert.ThrowsAsync<TwitchAuthorizationException>(() => Client(http, token).Bits.GetCustomPowerUpsAsync(new() { BroadcasterId = "1" }));
         await Assert.ThrowsAsync<ArgumentNullException>(() => owner.GetCustomPowerUpsAsync(null!));
         await Assert.ThrowsAsync<ArgumentException>(() => owner.GetCustomPowerUpsAsync(new() { BroadcasterId = "" }));
         await Assert.ThrowsAsync<ArgumentException>(() => owner.GetCustomPowerUpsAsync(new() { BroadcasterId = "1", Ids = [.. ids, "51"] }));
-        Assert.Equal(1, calls);
+        Assert.Equal(3, calls);
+    }
+
+    private static HttpClient ExpectBody(HttpMethod method, string query, string body, string fixture) => new(new TestHttpHandler(async (request, ct) =>
+    {
+        Assert.Equal(method, request.Method);
+        Assert.Equal("/helix/bits/custom_power_ups", request.RequestUri!.AbsolutePath);
+        Assert.Equal(query, request.RequestUri.Query);
+        using var expected = JsonDocument.Parse(body);
+        using var actual = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
+        Assert.Equal(expected.RootElement.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal), actual.RootElement.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
+        ContractAssertions.AssertSubset(expected.RootElement, actual.RootElement);
+        return TestHttpHandler.Json(Fixture(fixture));
+    }));
+
+    [Fact]
+    public async Task CreateCustomPowerUpSerializesEveryDocumentedField()
+    {
+        using var http = ExpectBody(HttpMethod.Post, "?broadcaster_id=1", """
+            {"title":"Alert the Horde","bits":100,"prompt":"Who?","is_enabled":false,"background_color":"#9147FF","is_user_input_required":true,
+             "is_max_per_stream_enabled":true,"max_per_stream":2147483648,"is_max_per_user_per_stream_enabled":true,"max_per_user_per_stream":3,
+             "is_global_cooldown_enabled":true,"global_cooldown_seconds":120}
+            """, "create-custom-power-up");
+        var created = (await Client(http).Bits.CreateCustomPowerUpAsync("1", new()
+        {
+            Title = "Alert the Horde", Bits = 100, Prompt = "Who?", IsEnabled = false, BackgroundColor = "#9147FF", IsUserInputRequired = true,
+            IsMaxPerStreamEnabled = true, MaxPerStream = 2147483648, IsMaxPerUserPerStreamEnabled = true, MaxPerUserPerStream = 3,
+            IsGlobalCooldownEnabled = true, GlobalCooldownSeconds = 120
+        })).Data.Single();
+        Assert.Equal(("Alert the Horde", 100L), (created.Title, created.Bits));
+        Assert.Null(created.Image);
+
+        using var minimal = ExpectBody(HttpMethod.Post, "?broadcaster_id=1", """{"title":"Alert the Horde","bits":100}""", "create-custom-power-up");
+        await Client(minimal).Bits.CreateCustomPowerUpAsync("1", new() { Title = "Alert the Horde", Bits = 100 });
+    }
+
+    [Fact]
+    public async Task UpdateCustomPowerUpSendsOnlySelectedFieldsAndKeepsFalseAndZero()
+    {
+        using var http = ExpectBody(HttpMethod.Patch, "?broadcaster_id=1&id=p1", """
+            {"title":"New","bits":10000,"prompt":"","is_enabled":false,"background_color":"#abcdef","is_user_input_required":false,
+             "is_max_per_stream_enabled":false,"max_per_stream":0,"is_max_per_user_per_stream_enabled":false,"max_per_user_per_stream":0,
+             "is_global_cooldown_enabled":false,"global_cooldown_seconds":0,"is_paused":true}
+            """, "update-custom-power-up");
+        var updated = (await Client(http).Bits.UpdateCustomPowerUpAsync("1", "p1", new()
+        {
+            Title = "New", Bits = 10000, Prompt = "", IsEnabled = false, BackgroundColor = "#abcdef", IsUserInputRequired = false, IsMaxPerStreamEnabled = false,
+            MaxPerStream = 0, IsMaxPerUserPerStreamEnabled = false, MaxPerUserPerStream = 0, IsGlobalCooldownEnabled = false, GlobalCooldownSeconds = 0, IsPaused = true
+        })).Data.Single();
+        Assert.True(updated.IsPaused);
+
+        using var single = ExpectBody(HttpMethod.Patch, "?broadcaster_id=1&id=p1", """{"is_enabled":false}""", "update-custom-power-up");
+        await Client(single).Bits.UpdateCustomPowerUpAsync("1", "p1", new() { IsEnabled = false });
+    }
+
+    [Fact]
+    public async Task DeleteCustomPowerUpSendsNoBodyAndAcceptsNoContent()
+    {
+        using var http = new HttpClient(new TestHttpHandler((request, _) =>
+        {
+            Assert.Equal(HttpMethod.Delete, request.Method);
+            Assert.Equal("/helix/bits/custom_power_ups", request.RequestUri!.AbsolutePath);
+            Assert.Equal("?broadcaster_id=1&id=p1", request.RequestUri.Query);
+            Assert.Null(request.Content);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
+        }));
+        await Client(http).Bits.DeleteCustomPowerUpAsync("1", "p1");
+    }
+
+    private static Func<Task>[] ManagePowerUps(BitsClient bits) =>
+    [
+        () => bits.CreateCustomPowerUpAsync("1", new() { Title = "Title", Bits = 10 }), () => bits.UpdateCustomPowerUpAsync("1", "p1", new() { IsPaused = true }),
+        () => bits.DeleteCustomPowerUpAsync("1", "p1")
+    ];
+
+    [Fact]
+    public async Task ManagingCustomPowerUpsRequiresTheManageScopeOrAnAppToken()
+    {
+        var calls = 0;
+        using var http = Count(() => calls++, "{\"data\":[]}");
+        foreach (var token in new AccessToken[] { new("app", kind: TwitchTokenKind.App), new("user", scopes: [TwitchScopes.ChannelManagePowerUps], kind: TwitchTokenKind.User, userId: "1") })
+            foreach (var call in ManagePowerUps(Client(http, token).Bits)) await call();
+        Assert.Equal(6, calls);
+        foreach (var token in new AccessToken[]
+        {
+            new("user", scopes: [TwitchScopes.BitsRead], kind: TwitchTokenKind.User, userId: "1"),
+            new("other", scopes: [TwitchScopes.ChannelManagePowerUps], kind: TwitchTokenKind.User, userId: "2")
+        })
+            foreach (var call in ManagePowerUps(Client(http, token).Bits)) await Assert.ThrowsAsync<TwitchAuthorizationException>(call);
+        Assert.Equal(6, calls);
+    }
+
+    [Fact]
+    public async Task CustomPowerUpLimitsAreValidatedBeforeSending()
+    {
+        var calls = 0;
+        using var http = Count(() => calls++, "{\"data\":[]}");
+        var bits = Client(http).Bits;
+        await bits.CreateCustomPowerUpAsync("1", new() { Title = string.Concat(Enumerable.Repeat("😀", 45)), Bits = 10, Prompt = new('x', 200) });
+        await bits.UpdateCustomPowerUpAsync("1", "p1", new() { Bits = 10000, IsGlobalCooldownEnabled = true, GlobalCooldownSeconds = 604800, IsMaxPerStreamEnabled = true, MaxPerStream = 1 });
+        await Assert.ThrowsAsync<ArgumentException>(() => bits.CreateCustomPowerUpAsync(" ", new() { Title = "Title", Bits = 10 }));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => bits.CreateCustomPowerUpAsync("1", null!));
+        await Assert.ThrowsAsync<ArgumentException>(() => bits.CreateCustomPowerUpAsync("1", new() { Title = "", Bits = 10 }));
+        await Assert.ThrowsAsync<ArgumentException>(() => bits.CreateCustomPowerUpAsync("1", new() { Title = new('x', 46), Bits = 10 }));
+        await Assert.ThrowsAsync<ArgumentException>(() => bits.CreateCustomPowerUpAsync("1", new() { Title = "Title", Bits = 10, Prompt = new('x', 201) }));
+        await Assert.ThrowsAsync<ArgumentException>(() => bits.UpdateCustomPowerUpAsync("1", "p1", new() { BackgroundColor = "9147FF" }));
+        await Assert.ThrowsAsync<ArgumentException>(() => bits.UpdateCustomPowerUpAsync("1", "", new()));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => bits.UpdateCustomPowerUpAsync("1", "p1", null!));
+        await Assert.ThrowsAsync<ArgumentException>(() => bits.DeleteCustomPowerUpAsync("1", " "));
+        foreach (var price in new long[] { 9, 10001 })
+        {
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => bits.CreateCustomPowerUpAsync("1", new() { Title = "Title", Bits = price }));
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => bits.UpdateCustomPowerUpAsync("1", "p1", new() { Bits = price }));
+        }
+        // Twitch requires the value whenever a limit is enabled, also in a PATCH.
+        foreach (var invalid in new UpdateCustomPowerUpRequest[]
+        {
+            new() { IsMaxPerStreamEnabled = true }, new() { IsMaxPerUserPerStreamEnabled = true }, new() { IsGlobalCooldownEnabled = true },
+            new() { IsMaxPerUserPerStreamEnabled = true, MaxPerUserPerStream = 0 }, new() { IsGlobalCooldownEnabled = true, GlobalCooldownSeconds = 604801 }
+        })
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => bits.UpdateCustomPowerUpAsync("1", "p1", invalid));
+        Assert.Equal(2, calls);
     }
 
     [Theory]
     [InlineData(HttpStatusCode.Forbidden)]
     [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
     public async Task PowerUpEligibilityAndMissingIdErrorsArePreserved(HttpStatusCode status)
     {
         using var http = new HttpClient(new TestHttpHandler((_, _) => Task.FromResult(TestHttpHandler.Json("{\"error\":\"Error\",\"status\":" + (int)status + ",\"message\":\"power-up error\"}", status))));
         var error = await Assert.ThrowsAsync<TwitchApiException>(() => Client(http).Bits.GetCustomPowerUpsAsync(new() { BroadcasterId = "1", Ids = ["x"] }));
         Assert.Equal(status, error.StatusCode);
         Assert.Equal("power-up error", error.Message);
+        foreach (var call in ManagePowerUps(Client(http).Bits)) Assert.Equal(status, (await Assert.ThrowsAsync<TwitchApiException>(call)).StatusCode);
     }
 
     [Fact]

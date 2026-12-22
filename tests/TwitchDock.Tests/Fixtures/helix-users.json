@@ -76,6 +76,14 @@
         },
         "2": {
           "active": false
+        },
+        "3": {
+          "active": true,
+          "id": "component3",
+          "version": "1.0.0",
+          "name": "Third component",
+          "x": 5000,
+          "y": 20
         }
       }
     }

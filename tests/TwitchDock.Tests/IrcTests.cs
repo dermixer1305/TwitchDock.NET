@@ -290,6 +290,11 @@ public sealed class IrcTests
         Assert.Null(notice.UserType);
         Assert.True(notice.IsSubscriber);
 
+        Assert.False(notice.Parameters.ContainsKey(IrcUserNoticeParameters.IsFreeTrial));
+
+        Assert.True(IrcUserNotice.TryCreate(IrcMessage.Parse("@msg-id=sub;msg-param-is-free-trial=true;msg-param-sub-plan=1000 :tmi.twitch.tv USERNOTICE #channel"), out var trial));
+        Assert.Equal((IrcUserNoticeKind.Sub, "true"), (trial.Kind, trial.Parameters[IrcUserNoticeParameters.IsFreeTrial]));
+
         Assert.True(IrcUserNotice.TryCreate(IrcMessage.Parse("@msg-id=raid;msg-param-viewerCount=15;source-room-id=7;source-msg-id=raid :tmi.twitch.tv USERNOTICE #channel"), out var raid));
         Assert.Null(raid.Text);
         Assert.Equal(IrcUserNoticeKind.Raid, raid.Kind);

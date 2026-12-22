@@ -26,7 +26,7 @@ Requires a broadcaster user token with `channel:read:subscriptions` and matching
 
 Optional `UserIds` filters up to 100 subscribers. Cursors are not allowed together with that filter. `First` accepts 1–100; manual pages may use either `Before` or `After`, and the forward enumerator accepts only `After`. Filtered enumeration makes one request because filtered queries cannot page with cursors; it snapshots the ID list before execution. With user IDs, Twitch omits `Points`, `Total` and the pagination object, so `Points` and `Total` are null and must not be interpreted as zero. Unfiltered requests return both aggregates and pagination; the last page still carries a cursor whose next page is empty. Twitch leaves out some subscriptions (for example from deleted accounts), so a page can hold fewer than `First` items, or none, and still have a cursor. Anonymous gifts name the gifter `274598607` (ananonymousgifter).
 
-Subscription records contain broadcaster and subscriber identities, gift status and gifter fields, tier and plan name. Gifter strings are empty for non-gifts. Tier remains a string (`1000`, `2000`, `3000`) rather than being mapped to an integer price.
+Subscription records contain broadcaster and subscriber identities, gift status and gifter fields, `IsFreeTrial` (true until the user pays for the first time), tier and plan name. Gifter strings are empty for non-gifts. Tier remains a string (`1000`, `2000`, `3000`) rather than being mapped to an integer price.
 
 ## Check the authenticated user's subscription
 
@@ -45,7 +45,7 @@ catch (TwitchApiException error) when (error.StatusCode == System.Net.HttpStatus
 }
 ```
 
-Requires a user token with `user:read:subscriptions` belonging to `UserId`. The broadcaster must be a partner or affiliate. The response is a single subscription on HTTP 200; HTTP 404 means not subscribed and is preserved as an exception rather than silently collapsed into an empty response. Gift metadata is omitted for non-gifts, so those properties are nullable. Unlike broadcaster subscription records, this response has no plan name or subscriber identity fields.
+Requires a user token with `user:read:subscriptions` belonging to `UserId`. The broadcaster must be a partner or affiliate. The response is a single subscription on HTTP 200; HTTP 404 means not subscribed and is preserved as an exception rather than silently collapsed into an empty response. Gift metadata is omitted for non-gifts, so those properties are nullable. `IsFreeTrial` is true while the subscription is in a free trial. Unlike broadcaster subscription records, this response has no plan name or subscriber identity fields.
 
 ## Bits leaderboard
 

@@ -18,7 +18,7 @@ public sealed class AutomodMessageHoldEvent
     [JsonConverter(typeof(AutomodHeldMessageV1Converter))]
     public required AutomodHeldMessage Message { get; init; }
     public required string Category { get; init; }
-    /// <summary>Severity level; documented as 1 to 4.</summary>
+    /// <summary>Severity level from 1 (most severe) to 4; 0 when the message was held for another reason, such as a blocked term.</summary>
     public int Level { get; init; }
     public DateTimeOffset HeldAt { get; init; }
 }
@@ -34,7 +34,7 @@ public sealed class AutomodMessageHoldEventV2
     public required string UserName { get; init; }
     public required string MessageId { get; init; }
     public required AutomodHeldMessage Message { get; init; }
-    /// <summary>automod, blocked_term or blocked_link. Selects which of <see cref="Automod"/> and <see cref="BlockedTerm"/> is populated.</summary>
+    /// <summary>automod, blocked_term, blocked_link or unknown. Selects which of <see cref="Automod"/> and <see cref="BlockedTerm"/> is populated.</summary>
     public required string Reason { get; init; }
     /// <summary>Populated when <see cref="Reason"/> is automod.</summary>
     public AutomodCaughtReason? Automod { get; init; }
@@ -60,7 +60,7 @@ public sealed class AutomodMessageUpdateEvent
     [JsonConverter(typeof(AutomodHeldMessageV1Converter))]
     public required AutomodHeldMessage Message { get; init; }
     public required string Category { get; init; }
-    /// <summary>Severity level; documented as 1 to 4.</summary>
+    /// <summary>Severity level from 1 (most severe) to 4; 0 when the message was held for another reason, such as a blocked term.</summary>
     public int Level { get; init; }
     /// <summary>Approved, Denied or Expired (casing varies in Twitch's documentation; compare case-insensitively).</summary>
     public required string Status { get; init; }
@@ -84,7 +84,7 @@ public sealed class AutomodMessageUpdateEventV2
     /// <summary>Approved, Denied or Expired (casing varies in Twitch's documentation; compare case-insensitively).</summary>
     public required string Status { get; init; }
     public DateTimeOffset HeldAt { get; init; }
-    /// <summary>automod, blocked_term or blocked_link. Selects which of <see cref="Automod"/> and <see cref="BlockedTerm"/> is populated.</summary>
+    /// <summary>automod, blocked_term, blocked_link or unknown. Selects which of <see cref="Automod"/> and <see cref="BlockedTerm"/> is populated.</summary>
     public required string Reason { get; init; }
     public AutomodCaughtReason? Automod { get; init; }
     public AutomodBlockedTermReason? BlockedTerm { get; init; }
@@ -128,7 +128,7 @@ public sealed class AutomodHeldMessageCheermote
 public sealed class AutomodCaughtReason
 {
     public required string Category { get; init; }
-    /// <summary>Severity level (1-4).</summary>
+    /// <summary>Severity level from 1 (most severe) to 4; 0 when AutoMod could not determine the category.</summary>
     public int Level { get; init; }
     public IReadOnlyList<AutomodTextBoundary> Boundaries { get; init => field = value ?? []; } = [];
 }
@@ -322,7 +322,7 @@ public sealed class ChannelSuspiciousUserMessageEvent
     public required string UserId { get; init; }
     public required string UserName { get; init; }
     public required string UserLogin { get; init; }
-    /// <summary>none, active_monitoring or restricted.</summary>
+    /// <summary>active_monitoring or restricted.</summary>
     public required string LowTrustStatus { get; init; }
     public IReadOnlyList<string> SharedBanChannelIds { get; init => field = value ?? []; } = [];
     /// <summary>manually_added, ban_evader or banned_in_shared_channel.</summary>
@@ -352,7 +352,7 @@ public sealed class ChannelSuspiciousUserUpdateEvent
     public required string UserId { get; init; }
     public required string UserName { get; init; }
     public required string UserLogin { get; init; }
-    /// <summary>none, active_monitoring or restricted.</summary>
+    /// <summary>active_monitoring, restricted or no_treatment (the status was removed).</summary>
     public required string LowTrustStatus { get; init; }
 }
 
@@ -584,6 +584,8 @@ public sealed class ChatNotificationSub
     public required string SubTier { get; init; }
     public bool IsPrime { get; init; }
     public int DurationMonths { get; init; }
+    /// <summary>True when the notice is for the start of a free trial.</summary>
+    public bool IsFreeTrial { get; init; }
 }
 
 public sealed class ChatNotificationResub
@@ -600,6 +602,8 @@ public sealed class ChatNotificationResub
     public string? GifterUserId { get; init; }
     public string? GifterUserName { get; init; }
     public string? GifterUserLogin { get; init; }
+    /// <summary>True when the notice is for the start of a free trial by a user who subscribed before through Prime or a gift.</summary>
+    public bool IsFreeTrial { get; init; }
 }
 
 public sealed class ChatNotificationSubGift
@@ -678,11 +682,15 @@ public sealed class ChatNotificationCharityDonation
     public required ChatNotificationCharityAmount Amount { get; init; }
 }
 
-/// <summary>An amount in the currency's minor unit: value 550 with decimal_place 2 is 5.50.</summary>
+/// <summary>An amount in the currency's minor unit: value 550 with decimal_places 2 is 5.50.</summary>
 public sealed class ChatNotificationCharityAmount
 {
     public int Value { get; init; }
-    public int DecimalPlace { get; init; }
+    public int DecimalPlaces { get; init; }
+    /// <summary>The same value as <see cref="DecimalPlaces"/>; also reads the old JSON name decimal_place.</summary>
+    [Obsolete("Twitch corrected decimal_place to decimal_places (November 2026). Use DecimalPlaces.")]
+    // Generated deserialization assigns every init property, so an absent decimal_place (0) must not overwrite DecimalPlaces.
+    public int DecimalPlace { get => DecimalPlaces; init { if (value != 0) DecimalPlaces = value; } }
     /// <summary>ISO 4217 currency code.</summary>
     public required string Currency { get; init; }
 }

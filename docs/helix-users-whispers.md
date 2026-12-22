@@ -53,9 +53,9 @@ var firstPanel = broadcasterActive.Data.Panel["1"];
 
 Installed extensions require a user token with **either** `user:read:broadcast` **or** `user:edit:broadcast`; Twitch includes inactive installed extensions only with the edit scope. Each entry contains ID, version, name, activation eligibility and supported types (`panel`, `overlay`, `component`, `mobile`). There is no pagination.
 
-Active extensions accept app or user tokens. App tokens require an explicit user ID. Omitting it with a user token selects the authenticated user. To include development extensions, Twitch additionally requires a user token with `user:read:broadcast` or `user:edit:broadcast`. No extra scope is required for publicly visible active extensions.
+Active extensions accept app or user tokens. App tokens require an explicit user ID. Omitting it with a user token selects the authenticated user. No scope is required. A version that isn't released (for example in Hosted Test) is included only with a user token whose user is on that version's Testing Account Allowlist; otherwise its slot contains only `Active = false`.
 
-The response's `Data` is an object, not an array. It contains separate panel, overlay and component dictionaries keyed by numbered slots such as `"1"`. Each slot has `Active` and optional ID/version/name; inactive slots can omit all metadata. Component slots additionally have nullable X/Y coordinates. The SDK preserves zero coordinates and inactive slots instead of inventing metadata. Check a slot's existence before indexing it.
+The response's `Data` is an object, not an array. It contains separate panel, overlay and component dictionaries keyed by numbered slots such as `"1"`. Each slot has `Active` and optional ID/version/name; inactive slots can omit all metadata. Panel and component dictionaries always contain the slots 1, 2 and 3 (Twitch raised components from two to three in December 2026), overlay only slot 1. Component slots additionally have nullable X/Y coordinates. The SDK preserves zero coordinates and inactive slots instead of inventing metadata. Check a slot's existence before indexing it.
 
 ## Update extension slots
 
@@ -75,7 +75,8 @@ var extensions = await helix.Users.UpdateUserExtensionsAsync(new()
         Component = new Dictionary<string, UserComponentExtensionActivation>
         {
             ["1"] = new() { Active = true, Id = "component-extension-id", Version = "1.0.0", X = 0, Y = 10 },
-            ["2"] = new() { Active = false }
+            ["2"] = new() { Active = false },
+            ["3"] = new() { Active = false }
         }
     }
 }, cancellationToken);

@@ -92,6 +92,8 @@ public sealed class ChannelSubscribeEvent
     /// <summary>1000, 2000 or 3000.</summary>
     public required string Tier { get; init; }
     public bool IsGift { get; init; }
+    /// <summary>True when the subscription starts as a free trial; the event is sent before the first payment.</summary>
+    public bool IsFreeTrial { get; init; }
 }
 
 /// <summary>channel.subscription.end v1: a subscription expired.</summary>
@@ -106,6 +108,8 @@ public sealed class ChannelSubscriptionEndEvent
     /// <summary>1000, 2000 or 3000.</summary>
     public required string Tier { get; init; }
     public bool IsGift { get; init; }
+    /// <summary>True when the ended subscription was a free trial the user never paid for.</summary>
+    public bool IsFreeTrial { get; init; }
 }
 
 /// <summary>channel.subscription.gift v1: a user gifted one or more subscriptions.</summary>

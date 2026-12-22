@@ -15,7 +15,8 @@ var oauth = new TwitchOAuthClient(http);
 | --- | --- | --- | --- |
 | [Client credentials](#client-credentials-app-token) | Server-to-server calls, webhooks, conduits, public data | App | `GetAppTokenAsync` |
 | [Authorization code](#authorization-code) | Web apps with a backend that keeps the client secret | User + refresh | `CreateAuthorizationUri`, `TwitchOAuthCallbacks.ParseAuthorizationCode`, `ExchangeCodeAsync` |
-| [Implicit grant](#implicit-grant) | Clients without a backend; no refresh token | User | `CreateAuthorizationUri(implicitGrant: true)`, `TwitchOAuthCallbacks.ParseImplicitGrant` |
+| [Authorization code with PKCE](#authorization-code-with-pkce) | Desktop, mobile and browser apps that cannot keep a client secret | User + refresh | `CreateCodeVerifier`, `CreateCodeChallenge`, `CreatePkceAuthorizationUri`, `ExchangePkceCodeAsync` |
+| [Implicit grant](#implicit-grant) | Clients without a backend; no refresh token (Twitch recommends PKCE instead) | User | `CreateAuthorizationUri(implicitGrant: true)`, `TwitchOAuthCallbacks.ParseImplicitGrant` |
 | [Device code](#device-code) | CLIs, bots, devices without a convenient browser | User + refresh | `StartDeviceAuthorizationAsync`, `WaitForDeviceAuthorizationAsync` |
 | [OpenID Connect](#openid-connect) | Sign-in and verified identity | ID token (+ user token) | `CreateOpenIdAuthorizationUri`, `ValidateIdTokenAsync`, `GetUserInfoAsync` |
 
@@ -56,6 +57,23 @@ var userToken = await oauth.ExchangeCodeAsync(clientId, clientSecret, callback.C
 ```
 
 `ParseAuthorizationCode` compares the state in constant time before trusting any other value, rejects repeated parameters, and throws `TwitchOAuthCallbackException` (with `Error` and `ErrorDescription`) for denials, state mismatches and missing codes. Consume the stored state whatever the outcome. `callback.Scopes` lists the scopes the user granted. `forceVerify: true` shows the consent screen again even when the user already authorized the app.
+
+## Authorization code with PKCE
+
+For apps without a backend. Register the app as **Public**. The code verifier proves that the app redeeming the code is the one that started the login, so no client secret is needed.
+
+```csharp
+var pkceState = TwitchOAuthClient.CreateState();
+var verifier = TwitchOAuthClient.CreateCodeVerifier(); // new for each login; keep it in the app until the redirect
+var pkceUri = TwitchOAuthClient.CreatePkceAuthorizationUri(clientId, redirectUri, [TwitchScopes.UserReadChat], pkceState,
+    TwitchOAuthClient.CreateCodeChallenge(verifier));
+
+// After the redirect; the code expires after 10 minutes:
+var redirect = TwitchOAuthCallbacks.ParseAuthorizationCode(callbackUri, pkceState);
+var pkceToken = await oauth.ExchangePkceCodeAsync(clientId, redirect.Code, verifier, redirectUri, cancellationToken: cancellationToken);
+```
+
+Only the challenge goes into the authorization URI, never the verifier. Confidential apps may use PKCE too and must then pass `clientSecret` to `ExchangePkceCodeAsync`. Refresh with `RefreshAsync` (without a secret for Public apps); refresh tokens of Public apps expire after 30 days.
 
 ## Implicit grant
 

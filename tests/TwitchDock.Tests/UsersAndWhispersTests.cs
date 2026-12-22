@@ -153,6 +153,8 @@ public sealed class UsersAndWhispersTests
         Assert.Null(active.Data.Component["2"].Id);
         Assert.Null(active.Data.Component["2"].X);
         Assert.Equal(0, active.Data.Component["1"].X);
+        Assert.Equal(["1", "2", "3"], active.Data.Component.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(("component3", 5000, 20), (active.Data.Component["3"].Id, active.Data.Component["3"].X, active.Data.Component["3"].Y));
         await Client(http, new("user", scopes: [], kind: TwitchTokenKind.User)).Users.GetUserActiveExtensionsAsync();
         Assert.Equal(2, step);
     }

@@ -67,11 +67,11 @@ public static partial class EventSubSubscriptions
     public static EventSubSubscriptionSpec ChannelPointsCustomRewardRedemptionUpdateV1(string broadcasterUserId, string? rewardId = null)
         => MonetizationInteractionSpecs.Broadcaster("channel.channel_points_custom_reward_redemption.update", "1", broadcasterUserId, rewardId, anyOf: MonetizationInteractionSpecs.Redemptions());
 
-    /// <summary>channel.custom_power_up_redemption.add v1. Authorization: bits:read.</summary>
+    /// <summary>channel.custom_power_up_redemption.add v1. Authorization: bits:read or channel:manage:power_ups.</summary>
     /// <param name="broadcasterUserId">The broadcaster whose channel is monitored; their token authorizes WebSocket subscriptions.</param>
     /// <param name="rewardId">Optional custom Power-up ID that limits notifications to one Power-up.</param>
     public static EventSubSubscriptionSpec ChannelCustomPowerUpRedemptionAddV1(string broadcasterUserId, string? rewardId = null)
-        => MonetizationInteractionSpecs.Broadcaster("channel.custom_power_up_redemption.add", "1", broadcasterUserId, rewardId, required: [TwitchScopes.BitsRead]);
+        => MonetizationInteractionSpecs.Broadcaster("channel.custom_power_up_redemption.add", "1", broadcasterUserId, rewardId, anyOf: [TwitchScopes.BitsRead, TwitchScopes.ChannelManagePowerUps]);
 
     /// <summary>channel.poll.begin v1. Authorization: channel:read:polls or channel:manage:polls.</summary>
     public static EventSubSubscriptionSpec ChannelPollBeginV1(string broadcasterUserId)

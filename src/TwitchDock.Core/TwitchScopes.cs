@@ -16,6 +16,7 @@ public static class TwitchScopes
     public const string ChannelManageGuestStar = "channel:manage:guest_star";
     public const string ChannelManageModerators = "channel:manage:moderators";
     public const string ChannelManagePolls = "channel:manage:polls";
+    public const string ChannelManagePowerUps = "channel:manage:power_ups";
     public const string ChannelManagePredictions = "channel:manage:predictions";
     public const string ChannelManageRaids = "channel:manage:raids";
     public const string ChannelManageRedemptions = "channel:manage:redemptions";

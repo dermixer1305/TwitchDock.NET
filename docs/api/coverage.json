@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "retrievedOn": "2026-11-30",
+  "retrievedOn": "2026-12-22",
   "scope": "Official documentation snapshot; availability and authorization require individual review.",
   "fingerprintFormat": "markdown-section",
   "sources": [
     {
       "url": "https://dev.twitch.tv/docs/api/reference.md",
-      "sha256": "796d7e8fdda14f34c04638b03d7ca57e4588b575d8b23edeff12a6415a52ed5c"
+      "sha256": "a82a8cdcd09107c37018b3a735c62305feca0f9c5b357072e51cfc94b2ffaaeb"
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/ads.md",
@@ -18,7 +18,7 @@
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/bits.md",
-      "sha256": "653f8d9d1f1493599f4575848a4b0a17e10057c2f32e87f2f701e1c57fd325e7"
+      "sha256": "6e52159c87f0152474f54a679efc32e84842fd34b73c33ddfedcb1c7299a4808"
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/ccls.md",
@@ -106,7 +106,7 @@
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/subscriptions.md",
-      "sha256": "4aebd8eb358230d344f8351ec13a49bde70ad646a53e8ef0e58371374d0f1cba"
+      "sha256": "1b74f21b162645760dc94f876430d17bfd4d785a17ec9a3bc2bb7fc7f2004c13"
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/teams.md",
@@ -114,7 +114,7 @@
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/users.md",
-      "sha256": "f5827bacbd35af3b5947d8f8e3a15ee9d1e03f472ed56e05b4cf4c3cf3f7513c"
+      "sha256": "ffad479cdc64307f5d2aca4b1206591ccfe0ab63c714d839de3e2f8780fd9860"
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/videos.md",
@@ -134,7 +134,7 @@
     },
     {
       "url": "https://dev.twitch.tv/docs/eventsub/reference/channel.md",
-      "sha256": "29e7d150e7019b0fd8875f8729060c9320892d03dd2e07ae9d21daffde98ccf3"
+      "sha256": "7aa386752f012c3b8cee94973d7f86e22b674ef23454a16bae8ca217f1b7ceda"
     },
     {
       "url": "https://dev.twitch.tv/docs/eventsub/reference/channel-moderation.md",
@@ -150,7 +150,7 @@
     },
     {
       "url": "https://dev.twitch.tv/docs/eventsub/reference/chat.md",
-      "sha256": "b4094090316b6cfa66dda547bedd1a3a5f7d960038e928f1eb3afb0926dd6299"
+      "sha256": "19f35ab6a889530c769ffbe361cbdbfa252bb5055643e5734b2122143ea01d6c"
     },
     {
       "url": "https://dev.twitch.tv/docs/eventsub/reference/conduit.md",
@@ -194,7 +194,7 @@
     },
     {
       "url": "https://dev.twitch.tv/docs/authentication/scopes.md",
-      "sha256": "7bc8d8e945cdd9a5b00d61a1ba1ec6179d3bcb4946a0d71d9052a1cb07175956"
+      "sha256": "4b65ce609eb7d906db6ceb8d4f9341c4ce2a1d0c6afc8d76c728985ac43ddbd8"
     }
   ],
   "helix": [
@@ -821,9 +821,10 @@
       "method": "GET",
       "path": "bits/custom_power_ups",
       "source": "https://dev.twitch.tv/docs/api/reference/bits#get-custom-power-up",
-      "documentationFingerprint": "c301c46f680a5a646debdada2e9c769a17ce6914c0b0cdb45df13fe196d5f15c",
+      "documentationFingerprint": "b06b06143ba845e5d644c8cc511087531d74caba7d37306dcb7e49ce1589d57d",
       "scopeCandidates": [
-        "bits:read"
+        "bits:read",
+        "channel:manage:power_ups"
       ],
       "query": [
         {
@@ -835,6 +836,12 @@
         {
           "name": "id",
           "type": "String",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "only_manageable_rewards",
+          "type": "Boolean",
           "indent": 0,
           "required": "No"
         }
@@ -1012,6 +1019,591 @@
         "src/TwitchDock.Helix/Clients/TagsClient.cs",
         "src/TwitchDock.Helix/Clients/ContentClassificationClient.cs",
         "src/TwitchDock.Helix/Clients/UsersClient.cs",
+        "src/TwitchDock.Helix/Clients/BitsClient.cs",
+        "src/TwitchDock.Helix/Models/TagsLabelsAuthorization.cs",
+        "tests/TwitchDock.Tests/TagsLabelsAuthorizationTests.cs",
+        "tests/TwitchDock.Tests/Fixtures/helix-tags-labels-authorization.json",
+        "docs/helix-tags-labels-authorization.md"
+      ]
+    },
+    {
+      "id": "create-custom-power-up",
+      "name": "Create Custom Power-up",
+      "method": "POST",
+      "path": "bits/custom_power_ups",
+      "source": "https://dev.twitch.tv/docs/api/reference/bits#create-custom-power-up",
+      "documentationFingerprint": "3c1e059bf28c6adf5dcd5b6f5b7a78e8dcd75ab3fa6645a0be5266c262de4e0f",
+      "scopeCandidates": [
+        "channel:manage:power_ups"
+      ],
+      "query": [
+        {
+          "name": "broadcaster_id",
+          "type": "String",
+          "indent": 0,
+          "required": "Yes"
+        }
+      ],
+      "requestBody": [
+        {
+          "name": "title",
+          "type": "String",
+          "indent": 0,
+          "required": "Yes"
+        },
+        {
+          "name": "bits",
+          "type": "Int64",
+          "indent": 0,
+          "required": "Yes"
+        },
+        {
+          "name": "prompt",
+          "type": "String",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "background_color",
+          "type": "String",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_user_input_required",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_max_per_stream_enabled",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "max_per_stream",
+          "type": "Int64",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_max_per_user_per_stream_enabled",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "max_per_user_per_stream",
+          "type": "Int64",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_global_cooldown_enabled",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "global_cooldown_seconds",
+          "type": "Int64",
+          "indent": 0,
+          "required": "No"
+        }
+      ],
+      "responseBody": [
+        {
+          "name": "data",
+          "type": "Object[]",
+          "indent": 0
+        },
+        {
+          "name": "broadcaster_id",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "broadcaster_login",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "broadcaster_name",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "id",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "prompt",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "bits",
+          "type": "Integer",
+          "indent": 3
+        },
+        {
+          "name": "image",
+          "type": "Object",
+          "indent": 3,
+          "nullable": true
+        },
+        {
+          "name": "url_1x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "url_2x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "url_4x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "default_image",
+          "type": "Object",
+          "indent": 3
+        },
+        {
+          "name": "url_1x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "url_2x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "url_4x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "background_color",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
+          "name": "is_user_input_required",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
+          "name": "max_per_stream_setting",
+          "type": "Object",
+          "indent": 3
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 6
+        },
+        {
+          "name": "max_per_stream",
+          "type": "Int64",
+          "indent": 6
+        },
+        {
+          "name": "max_per_user_per_stream_setting",
+          "type": "Object",
+          "indent": 3
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 6
+        },
+        {
+          "name": "max_per_user_per_stream",
+          "type": "Int64",
+          "indent": 6
+        },
+        {
+          "name": "global_cooldown_setting",
+          "type": "Object",
+          "indent": 3
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 6
+        },
+        {
+          "name": "global_cooldown_seconds",
+          "type": "Int64",
+          "indent": 6
+        },
+        {
+          "name": "is_paused",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
+          "name": "is_in_stock",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
+          "name": "redemptions_redeemed_current_stream",
+          "type": "Integer",
+          "indent": 3,
+          "nullable": true
+        },
+        {
+          "name": "cooldown_expires_at",
+          "type": "String",
+          "indent": 3,
+          "nullable": true
+        }
+      ],
+      "authorizationReview": "reviewed",
+      "availabilityReview": "public-beta",
+      "status": "complete",
+      "evidence": [
+        "src/TwitchDock.Helix/Clients/BitsClient.cs",
+        "src/TwitchDock.Helix/Models/TagsLabelsAuthorization.cs",
+        "tests/TwitchDock.Tests/TagsLabelsAuthorizationTests.cs",
+        "tests/TwitchDock.Tests/Fixtures/helix-tags-labels-authorization.json",
+        "docs/helix-tags-labels-authorization.md"
+      ]
+    },
+    {
+      "id": "update-custom-power-up",
+      "name": "Update Custom Power-up",
+      "method": "PATCH",
+      "path": "bits/custom_power_ups",
+      "source": "https://dev.twitch.tv/docs/api/reference/bits#update-custom-power-up",
+      "documentationFingerprint": "586049c128be072383095439d6ede165a22d74a261e2116d6eebcd48a24e16e9",
+      "scopeCandidates": [
+        "channel:manage:power_ups"
+      ],
+      "query": [
+        {
+          "name": "broadcaster_id",
+          "type": "String",
+          "indent": 0,
+          "required": "Yes"
+        },
+        {
+          "name": "id",
+          "type": "String",
+          "indent": 0,
+          "required": "Yes"
+        }
+      ],
+      "requestBody": [
+        {
+          "name": "is_paused",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "bits",
+          "type": "Int64",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "prompt",
+          "type": "String",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "background_color",
+          "type": "String",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_user_input_required",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_max_per_stream_enabled",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "max_per_stream",
+          "type": "Int64",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_max_per_user_per_stream_enabled",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "max_per_user_per_stream",
+          "type": "Int64",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "is_global_cooldown_enabled",
+          "type": "Boolean",
+          "indent": 0,
+          "required": "No"
+        },
+        {
+          "name": "global_cooldown_seconds",
+          "type": "Int64",
+          "indent": 0,
+          "required": "No"
+        }
+      ],
+      "responseBody": [
+        {
+          "name": "data",
+          "type": "Object[]",
+          "indent": 0
+        },
+        {
+          "name": "broadcaster_id",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "broadcaster_login",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "broadcaster_name",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "id",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "prompt",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "bits",
+          "type": "Integer",
+          "indent": 3
+        },
+        {
+          "name": "image",
+          "type": "Object",
+          "indent": 3,
+          "nullable": true
+        },
+        {
+          "name": "url_1x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "url_2x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "url_4x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "default_image",
+          "type": "Object",
+          "indent": 3
+        },
+        {
+          "name": "url_1x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "url_2x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "url_4x",
+          "type": "String",
+          "indent": 6
+        },
+        {
+          "name": "background_color",
+          "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
+          "name": "is_user_input_required",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
+          "name": "max_per_stream_setting",
+          "type": "Object",
+          "indent": 3
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 6
+        },
+        {
+          "name": "max_per_stream",
+          "type": "Int64",
+          "indent": 6
+        },
+        {
+          "name": "max_per_user_per_stream_setting",
+          "type": "Object",
+          "indent": 3
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 6
+        },
+        {
+          "name": "max_per_user_per_stream",
+          "type": "Int64",
+          "indent": 6
+        },
+        {
+          "name": "global_cooldown_setting",
+          "type": "Object",
+          "indent": 3
+        },
+        {
+          "name": "is_enabled",
+          "type": "Boolean",
+          "indent": 6
+        },
+        {
+          "name": "global_cooldown_seconds",
+          "type": "Int64",
+          "indent": 6
+        },
+        {
+          "name": "is_paused",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
+          "name": "is_in_stock",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
+          "name": "redemptions_redeemed_current_stream",
+          "type": "Integer",
+          "indent": 3,
+          "nullable": true
+        },
+        {
+          "name": "cooldown_expires_at",
+          "type": "String",
+          "indent": 3,
+          "nullable": true
+        }
+      ],
+      "authorizationReview": "reviewed",
+      "availabilityReview": "public-beta",
+      "status": "complete",
+      "evidence": [
+        "src/TwitchDock.Helix/Clients/BitsClient.cs",
+        "src/TwitchDock.Helix/Models/TagsLabelsAuthorization.cs",
+        "tests/TwitchDock.Tests/TagsLabelsAuthorizationTests.cs",
+        "tests/TwitchDock.Tests/Fixtures/helix-tags-labels-authorization.json",
+        "docs/helix-tags-labels-authorization.md"
+      ]
+    },
+    {
+      "id": "delete-custom-power-up",
+      "name": "Delete Custom Power-up",
+      "method": "DELETE",
+      "path": "bits/custom_power_ups",
+      "source": "https://dev.twitch.tv/docs/api/reference/bits#delete-custom-power-up",
+      "documentationFingerprint": "7a573d73c9b6571813dcf12b28eb01d80e72912cc9e62d7dddd8f049b1e09846",
+      "scopeCandidates": [
+        "channel:manage:power_ups"
+      ],
+      "query": [
+        {
+          "name": "broadcaster_id",
+          "type": "String",
+          "indent": 0,
+          "required": "Yes"
+        },
+        {
+          "name": "id",
+          "type": "String",
+          "indent": 0,
+          "required": "Yes"
+        }
+      ],
+      "requestBody": [],
+      "responseBody": [],
+      "authorizationReview": "reviewed",
+      "availabilityReview": "public-beta",
+      "status": "complete",
+      "evidence": [
         "src/TwitchDock.Helix/Clients/BitsClient.cs",
         "src/TwitchDock.Helix/Models/TagsLabelsAuthorization.cs",
         "tests/TwitchDock.Tests/TagsLabelsAuthorizationTests.cs",
@@ -12885,7 +13477,7 @@
       "method": "GET",
       "path": "subscriptions",
       "source": "https://dev.twitch.tv/docs/api/reference/subscriptions#get-broadcaster-subscriptions",
-      "documentationFingerprint": "ce3f21f41eeae7b5f0dee4ea0a94b65d3f437d8784955c39bd65e7d29f80abcf",
+      "documentationFingerprint": "e6412371895f95d3c6a7e61d0340c912578d50ed53885622c4b8a4fddfe9f6e0",
       "scopeCandidates": [
         "channel:read:subscriptions"
       ],
@@ -12959,6 +13551,11 @@
           "indent": 3
         },
         {
+          "name": "is_free_trial",
+          "type": "Boolean",
+          "indent": 3
+        },
+        {
           "name": "is_gift",
           "type": "Boolean",
           "indent": 3
@@ -13026,7 +13623,7 @@
       "method": "GET",
       "path": "subscriptions/user",
       "source": "https://dev.twitch.tv/docs/api/reference/subscriptions#check-user-subscription",
-      "documentationFingerprint": "850c3000888f55cc64275c3f99eb1d86d501fde7d8b17c34abea47fac0d7cab4",
+      "documentationFingerprint": "5efb5b20fae18d8a0ce30c70c82504b8d6c756c76d83053e1e23988cc54259ae",
       "scopeCandidates": [
         "user:read:subscriptions"
       ],
@@ -13079,6 +13676,11 @@
         {
           "name": "gifter_name",
           "type": "String",
+          "indent": 3
+        },
+        {
+          "name": "is_free_trial",
+          "type": "Boolean",
           "indent": 3
         },
         {
@@ -13725,7 +14327,7 @@
       "method": "GET",
       "path": "users/extensions",
       "source": "https://dev.twitch.tv/docs/api/reference/users#get-user-active-extensions",
-      "documentationFingerprint": "68ef1bd35ab9efc08d787676635a23dde912290a1bdd18bc495b61e07f1cbea7",
+      "documentationFingerprint": "301b51ca509f1acbf3ffd4ba2d495ff38b7e390b1aa9b5a262dc53c88b7f9481",
       "scopeCandidates": [],
       "query": [
         {
@@ -15701,6 +16303,7 @@
     "channel:manage:guest_star",
     "channel:manage:moderators",
     "channel:manage:polls",
+    "channel:manage:power_ups",
     "channel:manage:predictions",
     "channel:manage:raids",
     "channel:manage:redemptions",

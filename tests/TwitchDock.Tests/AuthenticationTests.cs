@@ -99,6 +99,55 @@ public sealed class AuthenticationTests
     }
 
     [Fact]
+    public void PkceChallengeMatchesTheRfc7636ExampleAndVerifiersAreRandom()
+    {
+        Assert.Equal("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", TwitchOAuthClient.CreateCodeChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"));
+        var verifier = TwitchOAuthClient.CreateCodeVerifier();
+        Assert.Matches("^[A-Za-z0-9_-]{43}$", verifier);
+        Assert.NotEqual(verifier, TwitchOAuthClient.CreateCodeVerifier());
+        Assert.Equal(43, TwitchOAuthClient.CreateCodeChallenge(new string('~', 128)).Length);
+        foreach (var invalid in new[] { new string('a', 42), new string('a', 129), new string('a', 42) + "+", new string('a', 42) + "\u00e4" })
+            Assert.DoesNotContain(invalid, Assert.Throws<ArgumentException>(() => TwitchOAuthClient.CreateCodeChallenge(invalid)).Message, StringComparison.Ordinal);
+        Assert.Throws<ArgumentNullException>(() => TwitchOAuthClient.CreateCodeChallenge(null!));
+    }
+
+    [Fact]
+    public void PkceAuthorizationUriCarriesTheS256ChallengeAndRejectsMalformedChallenges()
+    {
+        const string challenge = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
+        var redirect = new Uri("http://localhost:3000");
+        var uri = TwitchOAuthClient.CreatePkceAuthorizationUri("client", redirect, ["channel:manage:polls", "channel:read:polls"], "state", challenge, forceVerify: true);
+        Assert.Equal("https://id.twitch.tv/oauth2/authorize?client_id=client&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2F&response_type=code"
+            + "&scope=channel%3Amanage%3Apolls%20channel%3Aread%3Apolls&state=state&force_verify=true&code_challenge=" + challenge + "&code_challenge_method=S256", uri.AbsoluteUri);
+        Assert.Throws<ArgumentException>(() => TwitchOAuthClient.CreatePkceAuthorizationUri("client", redirect, [], "state", challenge + "="));
+        Assert.Throws<ArgumentException>(() => TwitchOAuthClient.CreatePkceAuthorizationUri("client", redirect, [], "state", challenge[..42] + "+"));
+        Assert.Throws<ArgumentException>(() => TwitchOAuthClient.CreatePkceAuthorizationUri("client", redirect, [], " ", challenge));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("secret")]
+    public async Task PkceExchangeSendsTheVerifierAndTheSecretOnlyForConfidentialApps(string? secret)
+    {
+        const string verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+        var calls = 0;
+        using var http = new HttpClient(new TestHttpHandler(async (request, ct) =>
+        {
+            calls++;
+            Assert.Equal("https://id.twitch.tv/oauth2/token", request.RequestUri!.AbsoluteUri);
+            Assert.Equal($"client_id=client&code=code&code_verifier={verifier}&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2F"
+                + (secret is null ? "" : "&client_secret=secret"), await request.Content!.ReadAsStringAsync(ct));
+            return TestHttpHandler.Json("""{"access_token":"user","refresh_token":"refresh","expires_in":14124,"scope":["chat:read"],"token_type":"bearer"}""");
+        }));
+        var oauth = new TwitchOAuthClient(http);
+        var token = await oauth.ExchangePkceCodeAsync("client", "code", verifier, new("http://localhost:3000"), secret);
+        Assert.Equal(("user", "refresh", TwitchTokenKind.User, "client"), (token.AccessToken, token.RefreshToken, token.Kind, token.ClientId));
+        await Assert.ThrowsAsync<ArgumentException>(() => oauth.ExchangePkceCodeAsync("client", "code", "short", new("http://localhost:3000"), secret));
+        await Assert.ThrowsAsync<ArgumentException>(() => oauth.ExchangePkceCodeAsync("client", " ", verifier, new("http://localhost:3000"), secret));
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
     public async Task CallerCancellationNeitherAbortsAcquisitionNorLosesTheRotatedRefreshToken()
     {
         var acquiring = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -54,6 +54,8 @@ public static class IrcUserNoticeParameters
     public const string SubPlan = "sub-plan";
     /// <summary><c>sub-plan-name</c> (sub, resub, subgift): the plan's display name.</summary>
     public const string SubPlanName = "sub-plan-name";
+    /// <summary><c>is-free-trial</c> (sub, resub): <c>true</c> when the notice is for the start of a free trial; absent otherwise.</summary>
+    public const string IsFreeTrial = "is-free-trial";
     /// <summary><c>months</c> (subgift: months the recipient has subscribed; modiversary: months as moderator).</summary>
     public const string Months = "months";
     /// <summary><c>gift-months</c> (subgift): months gifted in one multi-month gift.</summary>
