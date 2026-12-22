@@ -1,13 +1,16 @@
 name: Twitch API drift
-# Weekly comparison of the pinned inventory with the live official documentation.
+# Daily comparison of the pinned inventory with the live official documentation.
 # A changed endpoint resets its status to needs-review, a new one is added as inventoried and a removed one stops the
 # importer, so any drift fails this job and shows the diff in the run summary.
+# Drift also starts the maintainer's Claude routine, which prepares a pull request. It needs the repository secrets
+# CLAUDE_ROUTINE_URL and CLAUDE_ROUTINE_TOKEN; without them the job only reports.
 on:
   schedule:
-    - cron: '17 5 * * 1'
+    - cron: '17 5 * * *'
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   drift:
     runs-on: ubuntu-latest
@@ -16,10 +19,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Refresh the inventory from dev.twitch.tv
+      - id: refresh
+        name: Refresh the inventory from dev.twitch.tv
         shell: pwsh
         run: ./tools/Update-ApiInventory.ps1 -Download
-      - name: Report drift
+      - id: report
+        name: Report drift
         shell: bash
         run: |
           # The importer stamps today's date into retrievedOn on every run; only other changed lines are drift.
@@ -33,3 +38,33 @@ jobs:
       - name: Validate the refreshed matrix
         shell: pwsh
         run: ./tools/Test-ApiCoverage.ps1 -RequireComplete
+      # A failed refresh counts too: a removed endpoint or a changed page format stops the importer.
+      # An open api-drift/* pull request means the drift is already being handled, so no second run is started.
+      - name: Start the Claude routine
+        if: failure() && (steps.refresh.outcome == 'failure' || steps.report.outcome == 'failure')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROUTINE_URL: ${{ secrets.CLAUDE_ROUTINE_URL }}
+          ROUTINE_TOKEN: ${{ secrets.CLAUDE_ROUTINE_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$ROUTINE_URL" ] || [ -z "$ROUTINE_TOKEN" ]; then
+            echo "::warning::CLAUDE_ROUTINE_URL or CLAUDE_ROUTINE_TOKEN is not set; the Claude routine was not started."
+            exit 0
+          fi
+          # Only branches in this repository count; a fork can use any branch name.
+          open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq "[.[] | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\" and (.head.ref | startswith(\"api-drift/\")))] | length")"
+          if [ "$open" -gt 0 ]; then
+            echo "A drift pull request is already open; the Claude routine was not started." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 60 --output /dev/null \
+            -X POST "$ROUTINE_URL" \
+            -H "Authorization: Bearer $ROUTINE_TOKEN" \
+            -H 'anthropic-version: 2023-06-01' \
+            -H 'anthropic-beta: experimental-cc-routine-2026-04-01' \
+            -H 'Content-Type: application/json' \
+            --data "$(jq -n --arg text "API drift workflow failed: $RUN_URL" '{text: $text}')"
+          echo "Started the Claude routine." >> "$GITHUB_STEP_SUMMARY"
