@@ -46,6 +46,7 @@ public sealed class UserActiveExtensions
 {
     public IReadOnlyDictionary<string, ActiveUserExtension> Panel { get; init => field = value ?? new Dictionary<string, ActiveUserExtension>(); } = new Dictionary<string, ActiveUserExtension>();
     public IReadOnlyDictionary<string, ActiveUserExtension> Overlay { get; init => field = value ?? new Dictionary<string, ActiveUserExtension>(); } = new Dictionary<string, ActiveUserExtension>();
+    /// <summary>Keyed by slot; Get User Active Extensions always returns the keys 1, 2 and 3.</summary>
     public IReadOnlyDictionary<string, ActiveUserComponentExtension> Component { get; init => field = value ?? new Dictionary<string, ActiveUserComponentExtension>(); } = new Dictionary<string, ActiveUserComponentExtension>();
 }
 

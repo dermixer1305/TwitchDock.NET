@@ -229,6 +229,7 @@ static class TwitchDock.Chat.Irc.IrcUserNoticeParameters
     const DisplayName: System.String = "displayName"
     const GiftMonths: System.String = "gift-months"
     const Id: System.String = "id"
+    const IsFreeTrial: System.String = "is-free-trial"
     const Login: System.String = "login"
     const Months: System.String = "months"
     const PromoGiftTotal: System.String = "promo-gift-total"

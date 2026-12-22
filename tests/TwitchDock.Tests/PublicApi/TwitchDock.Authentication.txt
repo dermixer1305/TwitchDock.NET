@@ -106,6 +106,7 @@ sealed class TwitchDock.Authentication.TwitchOAuthClient
     .ctor(System.Net.Http.HttpClient httpClient, System.TimeProvider timeProvider = null, TwitchDock.Authentication.OpenIdSigningKeyCache signingKeyCache = null)
     ExchangeCodeAsync(System.String clientId, System.String clientSecret, System.String code, System.Uri redirectUri, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Authentication.OAuthTokenResponse>
     ExchangeDeviceCodeAsync(System.String clientId, System.String deviceCode, System.Collections.Generic.IEnumerable<System.String> scopes, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Authentication.OAuthTokenResponse>
+    ExchangePkceCodeAsync(System.String clientId, System.String code, System.String codeVerifier, System.Uri redirectUri, System.String clientSecret = null, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Authentication.OAuthTokenResponse>
     GetAppTokenAsync(System.String clientId, System.String clientSecret, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Authentication.OAuthTokenResponse>
     GetUserInfoAsync(System.String accessToken, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Authentication.OpenIdUserInfo>
     RefreshAsync(System.String clientId, System.String refreshToken, System.String clientSecret = null, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Authentication.OAuthTokenResponse>
@@ -117,6 +118,9 @@ sealed class TwitchDock.Authentication.TwitchOAuthClient
     WaitForDeviceAuthorizationAsync(System.String clientId, TwitchDock.Authentication.DeviceAuthorization authorization, System.Collections.Generic.IEnumerable<System.String> scopes, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Authentication.OAuthTokenResponse>
     const OpenIdIssuer: System.String = "https://id.twitch.tv/oauth2"
     static CreateAuthorizationUri(System.String clientId, System.Uri redirectUri, System.Collections.Generic.IEnumerable<System.String> scopes, System.String state, System.Boolean forceVerify = false, System.Boolean implicitGrant = false): System.Uri
+    static CreateCodeChallenge(System.String codeVerifier): System.String
+    static CreateCodeVerifier(): System.String
     static CreateOpenIdAuthorizationUri(System.String clientId, System.Uri redirectUri, System.Collections.Generic.IEnumerable<System.String> scopes, System.String state, System.String nonce, TwitchDock.Authentication.OpenIdResponseType responseType = 0, TwitchDock.Authentication.OpenIdClaimsRequest claims = null, System.Boolean forceVerify = false): System.Uri
+    static CreatePkceAuthorizationUri(System.String clientId, System.Uri redirectUri, System.Collections.Generic.IEnumerable<System.String> scopes, System.String state, System.String codeChallenge, System.Boolean forceVerify = false): System.Uri
     static CreateState(): System.String
     static ValidateState(System.String expected, System.String actual): System.Boolean

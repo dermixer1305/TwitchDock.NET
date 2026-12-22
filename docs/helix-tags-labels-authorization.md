@@ -28,13 +28,31 @@ Reports, for 1 to 10 user IDs (repeated `user_id`), whether each user authorized
 ```csharp
 var powerUps = await helix.Bits.GetCustomPowerUpsAsync(new()
 {
-    BroadcasterId = "274637212", Ids = ["92af127c-7326-4483-a52b-b0da0be61c02"]
+    BroadcasterId = "274637212", OnlyManageableRewards = true // or Ids = [...]
 }, cancellationToken);
 foreach (var powerUp in powerUps.Data)
     Console.WriteLine($"{powerUp.Title}: {powerUp.Bits} Bits, in stock {powerUp.IsInStock}");
 ```
 
-Requires the broadcaster's user token with `bits:read`; `BroadcasterId` must match the token user. Up to 50 IDs filter the list (duplicates are ignored); without IDs all custom Power-ups are returned in ascending ID order (a channel has at most 50). If none of the requested IDs exist, Twitch returns 404; 403 means the broadcaster is not a partner or affiliate. Both are raised as `TwitchApiException`. The model contains broadcaster identity, title, prompt, `Bits` (64-bit), the nullable custom `Image` and the `DefaultImage` (`Url1x`/`Url2x`/`Url4x`), background color, enabled/input/paused/stock flags, per-stream, per-user and cooldown settings (sharing the custom reward setting types), the nullable `RedemptionsRedeemedCurrentStream` and the nullable `CooldownExpiresAt`.
+Requires `bits:read` or `channel:manage:power_ups`: either a user token of `BroadcasterId` with one of these scopes, or an app token whose app was granted one of them by the broadcaster (Twitch checks this grant). `OnlyManageableRewards = true` returns only the Power-ups your client ID created and may manage. Up to 50 IDs filter the list (duplicates are ignored); without IDs all custom Power-ups are returned in ascending ID order (a channel has at most 50). If none of the requested IDs exist, Twitch returns 404; 403 means the broadcaster has no access to custom Power-ups. Both are raised as `TwitchApiException`. The model contains broadcaster identity, title, prompt, `Bits` (64-bit), the nullable custom `Image` and the `DefaultImage` (`Url1x`/`Url2x`/`Url4x`), background color, enabled/input/paused/stock flags, per-stream, per-user and cooldown settings (sharing the custom reward setting types), the nullable `RedemptionsRedeemedCurrentStream` and the nullable `CooldownExpiresAt`.
+
+### Manage custom Power-ups (public beta)
+
+```csharp
+var created = await helix.Bits.CreateCustomPowerUpAsync("274637212", new()
+{
+    Title = "Alert the Horde", Bits = 100, Prompt = "Your message", IsUserInputRequired = true,
+    IsGlobalCooldownEnabled = true, GlobalCooldownSeconds = 60
+}, cancellationToken);
+var id = created.Data.Single().Id;
+
+await helix.Bits.UpdateCustomPowerUpAsync("274637212", id, new() { IsPaused = true }, cancellationToken);
+await helix.Bits.DeleteCustomPowerUpAsync("274637212", id, cancellationToken);
+```
+
+Twitch opened these three endpoints as a public beta in December 2026, so they may still change. They require `channel:manage:power_ups` on the broadcaster's user token, or an app token whose app was granted that scope by the broadcaster. Only the client ID that created a Power-up may update or delete it (otherwise 403), and a channel has at most 50.
+
+The SDK checks before sending: title 1–45 characters, price 10–10,000 Bits, prompt up to 200 characters, color as `#RRGGBB`, limits of at least 1 and a cooldown of 1–604,800 seconds. Enabling a limit or cooldown requires its value in the same request, also for updates; this differs from Channel Points rewards. An update sends only the properties you set; `false` and `0` are sent. Twitch checks that the title is unique and passes AutoMod (400) and limits how often an app may create, update and delete (429). Redemptions arrive as `channel.custom_power_up_redemption.add` ([EventSub](eventsub-monetization-interaction.md)).
 
 ## Deprecated stream tags
 
@@ -55,4 +73,4 @@ Get All Stream Tags accepts up to 100 `TagIds` (Twitch ignores invalid IDs but n
 
 `TagsLabelsAuthorizationTests` covers all documented response fields, exact queries, token kinds and identity checks, limits, the enumerator, deprecation attributes and Twitch errors with synthetic fixtures. Live integration remains required before stable publication.
 
-Sources: pinned official Get All Stream Tags and Get Stream Tags (removed from the reference in November 2026), [Get Content Classification Labels](https://dev.twitch.tv/docs/api/reference/#get-content-classification-labels), [Get Authorization By User](https://dev.twitch.tv/docs/api/reference/#get-authorization-by-user), [Get Custom Power-up](https://dev.twitch.tv/docs/api/reference/#get-custom-power-up).
+Sources: pinned official Get All Stream Tags and Get Stream Tags (removed from the reference in November 2026), [Get Content Classification Labels](https://dev.twitch.tv/docs/api/reference/#get-content-classification-labels), [Get Authorization By User](https://dev.twitch.tv/docs/api/reference/#get-authorization-by-user), [Get](https://dev.twitch.tv/docs/api/reference/bits#get-custom-power-up), [Create](https://dev.twitch.tv/docs/api/reference/bits#create-custom-power-up), [Update](https://dev.twitch.tv/docs/api/reference/bits#update-custom-power-up) and [Delete Custom Power-up](https://dev.twitch.tv/docs/api/reference/bits#delete-custom-power-up).

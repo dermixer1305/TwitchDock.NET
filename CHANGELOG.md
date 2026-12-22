@@ -2,6 +2,21 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/); see [releases](docs/releases.md#versioning).
 
+## Unreleased
+
+Follows the Twitch documentation changes up to 2026-12-22 ([Twitch changelog](https://dev.twitch.tv/docs/change-log/)). No members were removed.
+
+**Added:**
+
+- Custom Power-up management (public beta): `BitsClient.CreateCustomPowerUpAsync`, `UpdateCustomPowerUpAsync` and `DeleteCustomPowerUpAsync`, and `TwitchScopes.ChannelManagePowerUps`.
+- `GetCustomPowerUpsRequest.OnlyManageableRewards`. `GetCustomPowerUpsAsync` and `ChannelCustomPowerUpRedemptionAddV1` accept `channel:manage:power_ups` as an alternative to `bits:read`; `GetCustomPowerUpsAsync` also accepts app tokens. The `bits:read` scope of the EventSub spec therefore moved from `RequiredScopes` to `AnyOfScopes`.
+- `IsFreeTrial` on `BroadcasterSubscription`, `UserSubscription`, `ChannelSubscribeEvent`, `ChannelSubscriptionEndEvent`, `ChatNotificationSub` and `ChatNotificationResub`, and `IrcUserNoticeParameters.IsFreeTrial`.
+- Authorization code flow with PKCE for apps without a client secret: `TwitchOAuthClient.CreateCodeVerifier`, `CreateCodeChallenge`, `CreatePkceAuthorizationUri` and `ExchangePkceCodeAsync`.
+
+**Fix:** the charity amount of `channel.chat.notification` reads `decimal_places`, the field name Twitch corrected in November 2026; the SDK only knew `decimal_place`. Use the new `ChatNotificationCharityAmount.DecimalPlaces`; `DecimalPlace` is an obsolete alias and the old JSON name is still read.
+
+Documentation covers the third component extension slot and the `mythic` Hype Train type.
+
 ## 1.0.0-rc.7 (2026-11-26)
 
 Brings the SDK in line with the rebuilt Twitch reference (snapshot 2026-11-25). Twitch changed 38 Helix sections; each was reviewed. Some response types change, so code that reads them must be updated ([release notes](docs/release-notes/1.0.0-rc.7.md)).

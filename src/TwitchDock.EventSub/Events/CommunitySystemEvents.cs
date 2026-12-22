@@ -39,7 +39,7 @@ public sealed class ChannelCharityCampaignStartEvent
 {
     /// <summary>Campaign ID.</summary>
     public required string Id { get; init; }
-    // Twitch documents broadcaster_id/login/name here; other producers (such as the Twitch CLI) send broadcaster_user_*.
+    // Twitch documented broadcaster_id/login/name here until November 2026 and broadcaster_user_* since; both are read.
     public string BroadcasterId { get; init => field = value ?? field; } = "";
     public string BroadcasterLogin { get; init => field = value ?? field; } = "";
     public string BroadcasterName { get; init => field = value ?? field; } = "";
@@ -66,7 +66,7 @@ public sealed class ChannelCharityCampaignProgressEvent
 {
     /// <summary>Campaign ID.</summary>
     public required string Id { get; init; }
-    // Twitch documents broadcaster_id/login/name here; other producers (such as the Twitch CLI) send broadcaster_user_*.
+    // Twitch documented broadcaster_id/login/name here until November 2026 and broadcaster_user_* since; both are read.
     public string BroadcasterId { get; init => field = value ?? field; } = "";
     public string BroadcasterLogin { get; init => field = value ?? field; } = "";
     public string BroadcasterName { get; init => field = value ?? field; } = "";
@@ -92,7 +92,7 @@ public sealed class ChannelCharityCampaignStopEvent
 {
     /// <summary>Campaign ID.</summary>
     public required string Id { get; init; }
-    // Twitch documents broadcaster_id/login/name here; other producers (such as the Twitch CLI) send broadcaster_user_*.
+    // Twitch documented broadcaster_id/login/name here until November 2026 and broadcaster_user_* since; both are read.
     public string BroadcasterId { get; init => field = value ?? field; } = "";
     public string BroadcasterLogin { get; init => field = value ?? field; } = "";
     public string BroadcasterName { get; init => field = value ?? field; } = "";
@@ -205,7 +205,7 @@ public sealed class ChannelHypeTrainBeginEvent
     public IReadOnlyList<HypeTrainEventParticipant>? SharedTrainParticipants { get; init; }
     public DateTimeOffset StartedAt { get; init; }
     public DateTimeOffset ExpiresAt { get; init; }
-    /// <summary>treasure, golden_kappa or regular; kept as a string to tolerate new values.</summary>
+    /// <summary>treasure, golden_kappa, mythic or regular; kept as a string to tolerate new values.</summary>
     public required string Type { get; init; }
     public bool IsSharedTrain { get; init; }
 }
@@ -228,7 +228,7 @@ public sealed class ChannelHypeTrainProgressEvent
     public IReadOnlyList<HypeTrainEventParticipant>? SharedTrainParticipants { get; init; }
     public DateTimeOffset StartedAt { get; init; }
     public DateTimeOffset ExpiresAt { get; init; }
-    /// <summary>treasure, golden_kappa or regular; kept as a string to tolerate new values.</summary>
+    /// <summary>treasure, golden_kappa, mythic or regular; kept as a string to tolerate new values.</summary>
     public required string Type { get; init; }
     public bool IsSharedTrain { get; init; }
 }
@@ -249,7 +249,7 @@ public sealed class ChannelHypeTrainEndEvent
     public DateTimeOffset EndedAt { get; init; }
     /// <summary>When the next Hype Train can start.</summary>
     public DateTimeOffset CooldownEndsAt { get; init; }
-    /// <summary>treasure, golden_kappa or regular; kept as a string to tolerate new values.</summary>
+    /// <summary>treasure, golden_kappa, mythic or regular; kept as a string to tolerate new values.</summary>
     public required string Type { get; init; }
     public bool IsSharedTrain { get; init; }
 }

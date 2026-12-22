@@ -28,6 +28,8 @@ public sealed class BroadcasterSubscription
     public string GifterLogin { get; init => field = value ?? ""; } = "";
     public string GifterName { get; init => field = value ?? ""; } = "";
     public bool IsGift { get; init; }
+    /// <summary>True while the user is in the free trial period; false once they pay.</summary>
+    public bool IsFreeTrial { get; init; }
     public required string PlanName { get; init; }
     public required string Tier { get; init; }
     public required string UserId { get; init; }
@@ -50,5 +52,7 @@ public sealed class UserSubscription
     public string? GifterLogin { get; init; }
     public string? GifterName { get; init; }
     public bool IsGift { get; init; }
+    /// <summary>True while the user is in the free trial period; false once they pay.</summary>
+    public bool IsFreeTrial { get; init; }
     public required string Tier { get; init; }
 }

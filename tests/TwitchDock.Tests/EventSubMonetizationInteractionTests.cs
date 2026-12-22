@@ -43,9 +43,9 @@ public sealed class EventSubMonetizationInteractionTests
     public void SubscriptionContractsExposeTiersAnonymousGiftersAndHiddenStreaks()
     {
         var subscribe = EventSubContractAssertions.Verify(FixtureFile, EventSubEvents.ChannelSubscribeV1);
-        Assert.Equal(("1234", "1000", false), (subscribe.UserId, subscribe.Tier, subscribe.IsGift));
+        Assert.Equal(("1234", "1000", false, true), (subscribe.UserId, subscribe.Tier, subscribe.IsGift, subscribe.IsFreeTrial));
         var end = EventSubContractAssertions.Verify(FixtureFile, EventSubEvents.ChannelSubscriptionEndV1);
-        Assert.Equal(("3000", true), (end.Tier, end.IsGift));
+        Assert.Equal(("3000", true, false), (end.Tier, end.IsGift, end.IsFreeTrial));
 
         var anonymous = EventSubContractAssertions.Verify(FixtureFile, EventSubEvents.ChannelSubscriptionGiftV1);
         Assert.True(anonymous.IsAnonymous);
@@ -230,8 +230,10 @@ public sealed class EventSubMonetizationInteractionTests
     [Fact]
     public void FactoriesCarryTheDocumentedScopes()
     {
-        var bits = new[] { EventSubSubscriptions.ChannelBitsUseV1("1"), EventSubSubscriptions.ChannelCheerV1("1"), EventSubSubscriptions.ChannelCustomPowerUpRedemptionAddV1("1") };
+        var bits = new[] { EventSubSubscriptions.ChannelBitsUseV1("1"), EventSubSubscriptions.ChannelCheerV1("1") };
         AssertScopes(bits, [TwitchScopes.BitsRead], []);
+        var powerUps = new[] { EventSubSubscriptions.ChannelCustomPowerUpRedemptionAddV1("1") };
+        AssertScopes(powerUps, [], [TwitchScopes.BitsRead, TwitchScopes.ChannelManagePowerUps]);
         var subscriptions = new[]
         {
             EventSubSubscriptions.ChannelSubscribeV1("1"), EventSubSubscriptions.ChannelSubscriptionEndV1("1"),
@@ -254,7 +256,7 @@ public sealed class EventSubMonetizationInteractionTests
             EventSubSubscriptions.ChannelPredictionLockV1("1"), EventSubSubscriptions.ChannelPredictionEndV1("1"),
         };
         AssertScopes(predictions, [], [TwitchScopes.ChannelReadPredictions, TwitchScopes.ChannelManagePredictions]);
-        Assert.Equal(21, bits.Length + subscriptions.Length + redemptions.Length + polls.Length + predictions.Length);
+        Assert.Equal(21, bits.Length + powerUps.Length + subscriptions.Length + redemptions.Length + polls.Length + predictions.Length);
     }
 
     [Fact]

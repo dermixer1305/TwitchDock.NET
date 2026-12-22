@@ -39,8 +39,8 @@ Webhook and conduit subscriptions use an app token, so the user's grant to your 
 
 ## Variants and polymorphic payloads
 
-- **AutoMod v1 vs v2.** v1 events carry `Category` and `Level` at the top level. v2 events carry `Reason` (`automod`, `blocked_term`
-  or `blocked_link`) and populate `Automod` (category, level, boundaries) or `BlockedTerm` (terms found with their boundary and owner)
+- **AutoMod v1 vs v2.** v1 events carry `Category` and `Level` at the top level. v2 events carry `Reason` (`automod`, `blocked_term`,
+  `blocked_link` or `unknown`) and populate `Automod` (category, level, boundaries) or `BlockedTerm` (terms found with their boundary and owner)
   accordingly. Only public blocked terms trigger v2 notifications. The v1 `Message` also accepts the plain string that Twitch's v1
   examples show; `Message.Text` then holds it and `Fragments` is empty.
 - **Held message fragments.** `AutomodHeldMessage` is shared by `automod.message.*` and `channel.chat.user_message_*`; each
@@ -80,6 +80,8 @@ router.On(EventSubEvents.ChannelChatNotificationV1, (notice, _, _) =>
     return Task.CompletedTask;
 });
 ```
+  `ChatNotificationSub.IsFreeTrial` and `ChatNotificationResub.IsFreeTrial` are true when the notice is for the start of a free trial.
+  Charity amounts use `DecimalPlaces`; `DecimalPlace` is an obsolete alias (Twitch corrected the documented name in November 2026).
 - **Shared chat sessions.** `begin` and `update` include all `Participants`; `end` has no participant list.
 
 ## Example

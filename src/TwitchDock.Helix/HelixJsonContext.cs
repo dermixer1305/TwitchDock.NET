@@ -107,6 +107,8 @@ namespace TwitchDock.Helix;
 [JsonSerializable(typeof(HelixPage<ContentClassificationLabel>))]
 [JsonSerializable(typeof(HelixPage<UserAuthorization>))]
 [JsonSerializable(typeof(HelixPage<CustomPowerUp>))]
+[JsonSerializable(typeof(CreateCustomPowerUpRequest))]
+[JsonSerializable(typeof(UpdateCustomPowerUpRequest))]
 // </group:chat-a>
 // <group:chat-b>
 [JsonSerializable(typeof(HelixPage<ChatSettings>))]

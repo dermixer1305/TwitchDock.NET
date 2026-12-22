@@ -1430,6 +1430,7 @@ sealed class TwitchDock.EventSub.Events.ChannelSubscribeEvent
     BroadcasterUserId: System.String { get; init; }
     BroadcasterUserLogin: System.String { get; init; }
     BroadcasterUserName: System.String { get; init; }
+    IsFreeTrial: System.Boolean { get; init; }
     IsGift: System.Boolean { get; init; }
     Tier: System.String { get; init; }
     UserId: System.String { get; init; }
@@ -1440,6 +1441,7 @@ sealed class TwitchDock.EventSub.Events.ChannelSubscriptionEndEvent
     BroadcasterUserId: System.String { get; init; }
     BroadcasterUserLogin: System.String { get; init; }
     BroadcasterUserName: System.String { get; init; }
+    IsFreeTrial: System.Boolean { get; init; }
     IsGift: System.Boolean { get; init; }
     Tier: System.String { get; init; }
     UserId: System.String { get; init; }
@@ -1647,6 +1649,7 @@ sealed class TwitchDock.EventSub.Events.ChatNotificationCharityAmount
     .ctor()
     Currency: System.String { get; init; }
     DecimalPlace: System.Int32 { get; init; }
+    DecimalPlaces: System.Int32 { get; init; }
     Value: System.Int32 { get; init; }
 sealed class TwitchDock.EventSub.Events.ChatNotificationCharityDonation
     .ctor()
@@ -1711,6 +1714,7 @@ sealed class TwitchDock.EventSub.Events.ChatNotificationResub
     GifterUserId: System.String { get; init; }
     GifterUserLogin: System.String { get; init; }
     GifterUserName: System.String { get; init; }
+    IsFreeTrial: System.Boolean { get; init; }
     IsGift: System.Boolean { get; init; }
     IsPrime: System.Boolean? { get; init; }
     StreakMonths: System.Int32? { get; init; }
@@ -1718,6 +1722,7 @@ sealed class TwitchDock.EventSub.Events.ChatNotificationResub
 sealed class TwitchDock.EventSub.Events.ChatNotificationSub
     .ctor()
     DurationMonths: System.Int32 { get; init; }
+    IsFreeTrial: System.Boolean { get; init; }
     IsPrime: System.Boolean { get; init; }
     SubTier: System.String { get; init; }
 sealed class TwitchDock.EventSub.Events.ChatNotificationSubGift

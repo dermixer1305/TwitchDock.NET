@@ -80,6 +80,7 @@ static class TwitchDock.Core.TwitchScopes
     const ChannelManageGuestStar: System.String = "channel:manage:guest_star"
     const ChannelManageModerators: System.String = "channel:manage:moderators"
     const ChannelManagePolls: System.String = "channel:manage:polls"
+    const ChannelManagePowerUps: System.String = "channel:manage:power_ups"
     const ChannelManagePredictions: System.String = "channel:manage:predictions"
     const ChannelManageRaids: System.String = "channel:manage:raids"
     const ChannelManageRedemptions: System.String = "channel:manage:redemptions"

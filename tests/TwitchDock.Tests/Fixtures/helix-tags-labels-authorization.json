@@ -141,5 +141,85 @@
         "cooldown_expires_at": null
       }
     ]
+  },
+  "create-custom-power-up": {
+    "data": [
+      {
+        "broadcaster_id": "1",
+        "broadcaster_login": "twitchdev",
+        "broadcaster_name": "TwitchDev",
+        "id": "92af127c-7326-4483-a52b-b0da0be61c02",
+        "title": "Alert the Horde",
+        "prompt": "",
+        "bits": 100,
+        "image": null,
+        "default_image": {
+          "url_1x": "https://static-cdn.jtvnw.net/twilight-static-assets/Default-Power-up-Line-Lightshade-28x28.png",
+          "url_2x": "https://static-cdn.jtvnw.net/twilight-static-assets/Default-Power-up-Line-Lightshade-56x56.png",
+          "url_4x": "https://static-cdn.jtvnw.net/twilight-static-assets/Default-Power-up-Line-Lightshade-112x112.png"
+        },
+        "background_color": "#9147FF",
+        "is_enabled": true,
+        "is_user_input_required": false,
+        "max_per_stream_setting": {
+          "is_enabled": true,
+          "max_per_stream": 2147483648
+        },
+        "max_per_user_per_stream_setting": {
+          "is_enabled": true,
+          "max_per_user_per_stream": 3
+        },
+        "global_cooldown_setting": {
+          "is_enabled": true,
+          "global_cooldown_seconds": 120
+        },
+        "is_paused": false,
+        "is_in_stock": true,
+        "redemptions_redeemed_current_stream": null,
+        "cooldown_expires_at": null
+      }
+    ]
+  },
+  "update-custom-power-up": {
+    "data": [
+      {
+        "broadcaster_id": "1",
+        "broadcaster_login": "twitchdev",
+        "broadcaster_name": "TwitchDev",
+        "id": "92af127c-7326-4483-a52b-b0da0be61c02",
+        "title": "game analysis",
+        "prompt": "Which game?",
+        "bits": 100,
+        "image": {
+          "url_1x": "https://example.org/power-up-28.png",
+          "url_2x": "https://example.org/power-up-56.png",
+          "url_4x": "https://example.org/power-up-112.png"
+        },
+        "default_image": {
+          "url_1x": "https://static-cdn.jtvnw.net/twilight-static-assets/Default-Power-up-Line-Lightshade-28x28.png",
+          "url_2x": "https://static-cdn.jtvnw.net/twilight-static-assets/Default-Power-up-Line-Lightshade-56x56.png",
+          "url_4x": "https://static-cdn.jtvnw.net/twilight-static-assets/Default-Power-up-Line-Lightshade-112x112.png"
+        },
+        "background_color": "#00E5CB",
+        "is_enabled": false,
+        "is_user_input_required": true,
+        "max_per_stream_setting": {
+          "is_enabled": true,
+          "max_per_stream": 2147483648
+        },
+        "max_per_user_per_stream_setting": {
+          "is_enabled": true,
+          "max_per_user_per_stream": 3
+        },
+        "global_cooldown_setting": {
+          "is_enabled": true,
+          "global_cooldown_seconds": 120
+        },
+        "is_paused": true,
+        "is_in_stock": true,
+        "redemptions_redeemed_current_stream": 4,
+        "cooldown_expires_at": "2026-10-09T12:02:00Z"
+      }
+    ]
   }
 }

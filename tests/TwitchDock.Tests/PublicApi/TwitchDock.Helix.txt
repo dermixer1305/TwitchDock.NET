@@ -11,11 +11,14 @@ sealed class TwitchDock.Helix.Clients.AnalyticsClient
     GetGameAnalyticsAsync(TwitchDock.Helix.Models.GetGameAnalyticsRequest request = null, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Core.HelixPage<TwitchDock.Helix.Models.GameAnalyticsReport>>
 sealed class TwitchDock.Helix.Clients.BitsClient
     .ctor(TwitchDock.Core.TwitchHttpClient transport)
+    CreateCustomPowerUpAsync(System.String broadcasterId, TwitchDock.Helix.Models.CreateCustomPowerUpRequest request, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Core.HelixPage<TwitchDock.Helix.Models.CustomPowerUp>>
+    DeleteCustomPowerUpAsync(System.String broadcasterId, System.String powerUpId, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task
     EnumerateExtensionTransactionsAsync(TwitchDock.Helix.Models.GetExtensionTransactionsRequest request, System.Threading.CancellationToken cancellationToken = null): System.Collections.Generic.IAsyncEnumerable<TwitchDock.Helix.Models.ExtensionTransaction>
     GetBitsLeaderboardAsync(TwitchDock.Helix.Models.GetBitsLeaderboardRequest request = null, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Helix.Models.BitsLeaderboardResponse>
     GetCheermotesAsync(System.String broadcasterId = null, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Core.HelixPage<TwitchDock.Helix.Models.Cheermote>>
     GetCustomPowerUpsAsync(TwitchDock.Helix.Models.GetCustomPowerUpsRequest request, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Core.HelixPage<TwitchDock.Helix.Models.CustomPowerUp>>
     GetExtensionTransactionsAsync(TwitchDock.Helix.Models.GetExtensionTransactionsRequest request, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Core.HelixPage<TwitchDock.Helix.Models.ExtensionTransaction>>
+    UpdateCustomPowerUpAsync(System.String broadcasterId, System.String powerUpId, TwitchDock.Helix.Models.UpdateCustomPowerUpRequest request, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Core.HelixPage<TwitchDock.Helix.Models.CustomPowerUp>>
 sealed class TwitchDock.Helix.Clients.ChannelPointsClient
     .ctor(TwitchDock.Core.TwitchHttpClient transport)
     CreateCustomRewardAsync(System.String broadcasterId, TwitchDock.Helix.Models.CreateCustomRewardRequest request, System.Threading.CancellationToken cancellationToken = null): System.Threading.Tasks.Task<TwitchDock.Core.HelixPage<TwitchDock.Helix.Models.CustomReward>>
@@ -359,6 +362,7 @@ class TwitchDock.Helix.HelixJsonContext : System.Text.Json.Serialization.JsonSer
     ConduitShardUpdate: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.ConduitShardUpdate> { get; }
     ContentClassificationLabel: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.ContentClassificationLabel> { get; }
     CreateConduitRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.CreateConduitRequest> { get; }
+    CreateCustomPowerUpRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.CreateCustomPowerUpRequest> { get; }
     CreateCustomRewardRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.CreateCustomRewardRequest> { get; }
     CreateEventSubSubscriptionRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.CreateEventSubSubscriptionRequest> { get; }
     CreatePollRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.CreatePollRequest> { get; }
@@ -662,6 +666,7 @@ class TwitchDock.Helix.HelixJsonContext : System.Text.Json.Serialization.JsonSer
     UpdateConduitRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.UpdateConduitRequest> { get; }
     UpdateConduitShardsRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.UpdateConduitShardsRequest> { get; }
     UpdateConduitShardsResponse: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.UpdateConduitShardsResponse> { get; }
+    UpdateCustomPowerUpRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.UpdateCustomPowerUpRequest> { get; }
     UpdateCustomRewardRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.UpdateCustomRewardRequest> { get; }
     UpdateDropsEntitlementsRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.UpdateDropsEntitlementsRequest> { get; }
     UpdateExtensionBitsProductRequest: System.Text.Json.Serialization.Metadata.JsonTypeInfo<TwitchDock.Helix.Models.UpdateExtensionBitsProductRequest> { get; }
@@ -812,6 +817,7 @@ sealed class TwitchDock.Helix.Models.BroadcasterSubscription
     GifterId: System.String { get; init; }
     GifterLogin: System.String { get; init; }
     GifterName: System.String { get; init; }
+    IsFreeTrial: System.Boolean { get; init; }
     IsGift: System.Boolean { get; init; }
     PlanName: System.String { get; init; }
     Tier: System.String { get; init; }
@@ -1083,6 +1089,10 @@ sealed class TwitchDock.Helix.Models.CreateClipRequest
 sealed class TwitchDock.Helix.Models.CreateConduitRequest
     .ctor()
     ShardCount: System.Int32 { get; init; }
+sealed class TwitchDock.Helix.Models.CreateCustomPowerUpRequest : TwitchDock.Helix.Models.CustomPowerUpOptions
+    .ctor()
+    Bits: System.Int64 { get; init; }
+    Title: System.String { get; init; }
 sealed class TwitchDock.Helix.Models.CreateCustomRewardRequest : TwitchDock.Helix.Models.CustomRewardOptions
     .ctor()
     Cost: System.Int64 { get; init; }
@@ -1178,6 +1188,18 @@ sealed class TwitchDock.Helix.Models.CustomPowerUp
     Prompt: System.String { get; init; }
     RedemptionsRedeemedCurrentStream: System.Int32? { get; init; }
     Title: System.String { get; init; }
+abstract class TwitchDock.Helix.Models.CustomPowerUpOptions
+    .ctor()
+    BackgroundColor: System.String { get; init; }
+    GlobalCooldownSeconds: System.Int64? { get; init; }
+    IsEnabled: System.Boolean? { get; init; }
+    IsGlobalCooldownEnabled: System.Boolean? { get; init; }
+    IsMaxPerStreamEnabled: System.Boolean? { get; init; }
+    IsMaxPerUserPerStreamEnabled: System.Boolean? { get; init; }
+    IsUserInputRequired: System.Boolean? { get; init; }
+    MaxPerStream: System.Int64? { get; init; }
+    MaxPerUserPerStream: System.Int64? { get; init; }
+    Prompt: System.String { get; init; }
 sealed class TwitchDock.Helix.Models.CustomReward
     .ctor()
     BackgroundColor: System.String { get; init; }
@@ -1587,6 +1609,7 @@ sealed class TwitchDock.Helix.Models.GetCustomPowerUpsRequest
     .ctor()
     BroadcasterId: System.String { get; init; }
     Ids: System.Collections.Generic.IReadOnlyList<System.String> { get; init; }
+    OnlyManageableRewards: System.Boolean? { get; init; }
 sealed class TwitchDock.Helix.Models.GetCustomRewardRedemptionsRequest : System.IEquatable<TwitchDock.Helix.Models.GetCustomRewardRedemptionsRequest>
     .ctor()
     <Clone>$(): TwitchDock.Helix.Models.GetCustomRewardRedemptionsRequest
@@ -2509,6 +2532,11 @@ sealed class TwitchDock.Helix.Models.UpdateConduitShardsResponse
     .ctor()
     Data: System.Collections.Generic.IReadOnlyList<TwitchDock.Helix.Models.ConduitShard> { get; init; }
     Errors: System.Collections.Generic.IReadOnlyList<TwitchDock.Helix.Models.ConduitShardError> { get; init; }
+sealed class TwitchDock.Helix.Models.UpdateCustomPowerUpRequest : TwitchDock.Helix.Models.CustomPowerUpOptions
+    .ctor()
+    Bits: System.Int64? { get; init; }
+    IsPaused: System.Boolean? { get; init; }
+    Title: System.String { get; init; }
 sealed class TwitchDock.Helix.Models.UpdateCustomRewardRequest : TwitchDock.Helix.Models.CustomRewardOptions
     .ctor()
     Cost: System.Int64? { get; init; }
@@ -2607,6 +2635,7 @@ sealed class TwitchDock.Helix.Models.UserSubscription
     GifterId: System.String { get; init; }
     GifterLogin: System.String { get; init; }
     GifterName: System.String { get; init; }
+    IsFreeTrial: System.Boolean { get; init; }
     IsGift: System.Boolean { get; init; }
     Tier: System.String { get; init; }
 sealed class TwitchDock.Helix.Models.VideoMarkers

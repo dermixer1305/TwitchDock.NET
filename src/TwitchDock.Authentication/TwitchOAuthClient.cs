@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
@@ -51,6 +52,52 @@ public sealed partial class TwitchOAuthClient
         return BuildAuthorizeUri(values);
     }
 
+    /// <summary>
+    /// Creates a random PKCE code verifier (RFC 7636, 43 characters). Create one per authorization request and keep it in the app until the
+    /// redirect; it is a secret until <see cref="ExchangePkceCodeAsync"/> consumed it.
+    /// </summary>
+    public static string CreateCodeVerifier() => Base64Url(RandomNumberGenerator.GetBytes(32));
+
+    /// <summary>The S256 code challenge for <paramref name="codeVerifier"/>: the unpadded base64url encoding of its SHA-256 hash.</summary>
+    public static string CreateCodeChallenge(string codeVerifier)
+    {
+        ValidateCodeVerifier(codeVerifier);
+        return Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(codeVerifier)));
+    }
+
+    /// <summary>
+    /// Creates the authorization URI of the PKCE-enhanced authorization code flow, for apps that cannot keep a client secret.
+    /// Pass the challenge from <see cref="CreateCodeChallenge"/>, never the verifier.
+    /// </summary>
+    public static Uri CreatePkceAuthorizationUri(string clientId, Uri redirectUri, IEnumerable<string> scopes, string state, string codeChallenge, bool forceVerify = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(clientId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(state);
+        ArgumentNullException.ThrowIfNull(scopes);
+        ArgumentNullException.ThrowIfNull(codeChallenge);
+        ValidateRedirect(redirectUri);
+        if (codeChallenge.Length != 43 || codeChallenge.AsSpan().ContainsAnyExcept(Base64UrlCharacters))
+            throw new ArgumentException("The code challenge must be a 43-character base64url value from CreateCodeChallenge.", nameof(codeChallenge));
+        return BuildAuthorizeUri(new()
+        {
+            ["client_id"] = clientId, ["redirect_uri"] = redirectUri.AbsoluteUri, ["response_type"] = "code", ["scope"] = string.Join(' ', scopes),
+            ["state"] = state, ["force_verify"] = forceVerify ? "true" : "false", ["code_challenge"] = codeChallenge, ["code_challenge_method"] = "S256",
+        });
+    }
+
+    private static readonly SearchValues<char> Base64UrlCharacters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
+    private static readonly SearchValues<char> CodeVerifierCharacters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~");
+
+    private static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    private static void ValidateCodeVerifier(string codeVerifier)
+    {
+        ArgumentNullException.ThrowIfNull(codeVerifier);
+        // The message must not repeat the verifier: it is a credential.
+        if (codeVerifier.Length is < 43 or > 128 || codeVerifier.AsSpan().ContainsAnyExcept(CodeVerifierCharacters))
+            throw new ArgumentException("The code verifier must contain 43 to 128 characters from A-Z, a-z, 0-9, '-', '.', '_' and '~'.", nameof(codeVerifier));
+    }
+
     private static Uri BuildAuthorizeUri(Dictionary<string, string> values)
         => new(Authority, "authorize?" + string.Join('&', values.Select(p => $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(p.Value)}")));
 
@@ -64,6 +111,26 @@ public sealed partial class TwitchOAuthClient
         var form = Credentials(clientId, clientSecret, "authorization_code");
         form.Add("code", code);
         form.Add("redirect_uri", redirectUri.AbsoluteUri);
+        return TokenAsync(form, cancellationToken);
+    }
+
+    /// <summary>
+    /// Exchanges the code of the PKCE-enhanced authorization code flow. Leave <paramref name="clientSecret"/> null for apps registered as
+    /// Public; Confidential apps must pass it.
+    /// </summary>
+    public Task<OAuthTokenResponse> ExchangePkceCodeAsync(string clientId, string code, string codeVerifier, Uri redirectUri, string? clientSecret = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(clientId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        ValidateCodeVerifier(codeVerifier);
+        ValidateRedirect(redirectUri);
+        var form = new Dictionary<string, string>
+        {
+            ["client_id"] = clientId, ["code"] = code, ["code_verifier"] = codeVerifier, ["grant_type"] = "authorization_code",
+            ["redirect_uri"] = redirectUri.AbsoluteUri,
+        };
+        if (!string.IsNullOrEmpty(clientSecret)) form.Add("client_secret", clientSecret);
         return TokenAsync(form, cancellationToken);
     }
 
