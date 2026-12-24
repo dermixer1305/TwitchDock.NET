@@ -13,6 +13,7 @@
     <Project Path="src/TwitchDock.Helix/TwitchDock.Helix.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/TwitchDock.AcceptanceTests/TwitchDock.AcceptanceTests.csproj" />
     <Project Path="tests/TwitchDock.IntegrationTests/TwitchDock.IntegrationTests.csproj" />
     <Project Path="tests/TwitchDock.Tests/TwitchDock.Tests.csproj" />
   </Folder>
