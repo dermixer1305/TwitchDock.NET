@@ -2,6 +2,36 @@
 
 ## English
 
+### Check it with your own channel
+
+[tests/TwitchDock.LiveCheck](../tests/TwitchDock.LiveCheck/LiveCheckRunner.cs) checks the SDK against the real Twitch. A small channel is enough: nobody has to watch, follow or subscribe. You need the .NET 10 SDK and the client ID of [your own Twitch app](tutorial.md).
+
+```sh
+dotnet run --project tests/TwitchDock.LiveCheck -f net10.0
+```
+
+The program asks for the client ID (or reads `TWITCH_CLIENT_ID`), and for the client secret if your app is Confidential. It prints a Twitch address; open it and authorize the app with your own channel. Then it
+
+1. validates the token and forces one refresh after HTTP 401,
+2. runs about 50 Helix requests that only read,
+3. subscribes to every EventSub type that works over WebSocket, including follows, subscriptions, gift subscriptions, Bits, raids, polls and Hype Trains,
+4. writes two short messages into your chat, one through Helix and one through IRC, and waits until they come back over EventSub and IRC (`--no-chat` leaves this out),
+5. revokes the token.
+
+| Result | Meaning |
+| --- | --- |
+| Passed | Twitch accepted the request and the SDK understood the answer |
+| Declined | Twitch refuses this for your account, for example polls or Channel Points without affiliate status. The line shows Twitch's reason |
+| Failed | Worth an [issue](https://github.com/dermixer1305/TwitchDock.NET/issues); attach the line from the report |
+
+`live-check-report.md` holds the results without names, IDs and credentials. The permissions you grant are read-only except for chat, `channel:moderate` and `moderator:manage:automod`, which Twitch requires for ban and AutoMod events; the program uses them only to subscribe.
+
+With `--listen` it keeps running and prints every event that arrives. Follow the channel with a second account, change the stream title, raid it or go live to see real events. A real subscription or cheer costs money and is not needed: "Passed" for `channel.subscribe@1` shows that Twitch will deliver it, and the [acceptance suite](testing.md#acceptance-suite) reads Twitch's own example of every event.
+
+The program itself is tested against a local Twitch. **It has not been run against the real services yet**; the results below come from earlier checks.
+
+### 2026-10-09: first checks
+
 Performed on **2026-10-09** against the real Twitch services with maintainer-controlled credentials and a test channel. No credentials, access tokens, refresh tokens or raw chat logs are included in this report.
 
 | Check | Result | Scope |
@@ -63,6 +93,36 @@ Retries after failed deliveries, revocation and duplicate redelivery were not ex
 
 ## Deutsch
 
+### Mit dem eigenen Kanal prüfen
+
+[tests/TwitchDock.LiveCheck](../tests/TwitchDock.LiveCheck/LiveCheckRunner.cs) prüft das SDK gegen das echte Twitch. Ein kleiner Kanal reicht: Niemand muss zuschauen, folgen oder abonnieren. Du brauchst das .NET-10-SDK und die Client-ID [deiner eigenen Twitch-App](tutorial.de.md).
+
+```sh
+dotnet run --project tests/TwitchDock.LiveCheck -f net10.0
+```
+
+Das Programm fragt nach der Client-ID (oder liest `TWITCH_CLIENT_ID`) und bei einer vertraulichen App nach dem Client-Secret. Es zeigt eine Twitch-Adresse an; öffne sie und gib die App mit deinem eigenen Kanal frei. Danach
+
+1. prüft es das Token und erzwingt eine Erneuerung nach HTTP 401,
+2. führt es rund 50 rein lesende Helix-Abfragen aus,
+3. abonniert es jeden EventSub-Typ, der über WebSocket möglich ist, darunter Follows, Abos, verschenkte Abos, Bits, Raids, Umfragen und Hype Trains,
+4. schreibt es zwei kurze Nachrichten in deinen Chat, eine über Helix und eine über IRC, und wartet, bis sie über EventSub und IRC zurückkommen (`--no-chat` lässt das weg),
+5. widerruft es das Token.
+
+| Ergebnis | Bedeutung |
+| --- | --- |
+| Passed | Twitch hat die Anfrage angenommen und das SDK hat die Antwort verstanden |
+| Declined | Twitch lehnt das für dein Konto ab, zum Beispiel Umfragen oder Kanalpunkte ohne Affiliate-Status. Die Zeile nennt den Grund von Twitch |
+| Failed | Bitte als [Issue](https://github.com/dermixer1305/TwitchDock.NET/issues) melden, mit der Zeile aus dem Bericht |
+
+`live-check-report.md` enthält die Ergebnisse ohne Namen, IDs und Zugangsdaten. Die Berechtigungen sind nur lesend, außer für den Chat sowie `channel:moderate` und `moderator:manage:automod`, die Twitch für Bann- und AutoMod-Ereignisse verlangt; das Programm nutzt sie nur zum Abonnieren.
+
+Mit `--listen` läuft es weiter und zeigt jedes eintreffende Ereignis. Folge dem Kanal mit einem Zweitkonto, ändere den Streamtitel, raide ihn oder geh live, um echte Ereignisse zu sehen. Ein echtes Abo oder Bits kosten Geld und sind nicht nötig: „Passed“ bei `channel.subscribe@1` zeigt, dass Twitch das Ereignis zustellen wird, und die [Abnahmetests](testing.md#acceptance-suite) lesen zu jedem Ereignis das Beispiel von Twitch.
+
+Das Programm selbst ist gegen ein lokales Twitch getestet. **Gegen die echten Dienste lief es noch nicht**; die folgenden Ergebnisse stammen aus früheren Prüfungen.
+
+### Bisherige Ergebnisse
+
 Am **09.10.2026** wurden echte Twitch-Dienste mit eigenen Zugangsdaten und einem Testkanal geprüft. Die automatischen Live-Tests bestanden jeweils **5 von 5 Prüfungen unter .NET 8 und .NET 10**; kein Test wurde übersprungen.
 
 Erfolgreich waren App-Token-Erzeugung, -Prüfung und -Widerruf, lesende API-Aufrufe, der WebSocket-Verbindungsaufbau, die Freigabe per Gerätecode, Benutzertoken-Prüfung, Profilabfrage, ein echtes EventSub-Chat-Abonnement sowie Empfang und Versand einer Chatnachricht. Twitch bestätigte den Versand mit `IsSent = true`.
@@ -75,4 +135,4 @@ Am **12.10.2026** wurde außerdem die Webhook-Zustellung live geprüft: Über ei
 
 Ebenfalls am **11.10.2026** liefen EventSub-Chat und IRC parallel: IRC-Anmeldung, Kanal betreten, Empfangen und Senden funktionierten, und nach einem rund 30-sekündigen Netzausfall verbanden sich beide Wege selbst neu und legten ihre Abos wieder an. Dabei fiel ein Fehler auf: Eine Benachrichtigung, die knapp nach dem 10-Sekunden-Keepalive-Fenster ankam, ließ den Client neu verbinden, und sie ging verloren. Seit 1.0.0-rc.4 gibt es 5 Sekunden Puffer; ein 10-minütiger Lauf damit blieb durchgehend stabil.
 
-Noch offen sind insbesondere umfassende Tests aller API-Gruppen und Spezialrechte, weiterer Anmeldeverfahren, Token-Erneuerung nach HTTP 401 während des Betriebs, länger laufender Token-Prüfung, wiederholter Webhook-Zustellungen und Widerrufe, Conduits sowie von Twitch angestoßener Session-Wechsel. Deshalb wird die Veröffentlichung als **Release Candidate** gekennzeichnet.
+Noch offen sind insbesondere umfassende Tests aller API-Gruppen und Spezialrechte, weiterer Anmeldeverfahren, Token-Erneuerung nach HTTP 401 während des Betriebs, länger laufender Token-Prüfung, wiederholter Webhook-Zustellungen und Widerrufe, Conduits sowie von Twitch angestoßener Session-Wechsel.

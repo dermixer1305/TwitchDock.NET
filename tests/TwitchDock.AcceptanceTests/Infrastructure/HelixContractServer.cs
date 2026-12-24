@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 
@@ -21,6 +22,8 @@ internal sealed class HelixContractServer : IAsyncDisposable
 
     /// <summary>Answers with null wherever the reference allows it.</summary>
     public bool RespondWithNulls { get; set; }
+    /// <summary>Sees every request (endpoint, access token, body) before the answer; a returned status code refuses it like Twitch does.</summary>
+    public Func<DocumentedEndpoint, string, string, Task<int?>>? OnRequest { get; set; }
     public Uri BaseAddress => new(_server.Address, "helix/");
     public int RequestCount => _requests;
     private int _requests;
@@ -62,6 +65,13 @@ internal sealed class HelixContractServer : IAsyncDisposable
         if (body.Length > 0 && request.ContentType != "application/json") problems.Add($"body has content type {request.ContentType}");
         if (body.Length > 0 && endpoint.RequestBody.Count == 0) problems.Add("sent an undocumented body");
         else if (endpoint.RequestBody.Any(f => f.IsRequired) || body.Length > 0) CheckBody(endpoint, body.ToArray(), parameters, problems);
+
+        if (OnRequest is not null && await OnRequest(endpoint, request.Headers.Authorization.ToString().Replace("Bearer ", "", StringComparison.Ordinal), Encoding.UTF8.GetString(body.ToArray())) is { } refused)
+        {
+            context.Response.StatusCode = refused;
+            await context.Response.WriteAsJsonAsync(new { error = "Refused", status = refused, message = "Refused by the test." });
+            return;
+        }
 
         string? response = null;
         if (isPublic)

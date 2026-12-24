@@ -67,6 +67,9 @@ internal sealed class FakeIdentity : IAsyncDisposable
     /// <summary>The user enters the code on twitch.tv/activate.</summary>
     public void ApproveDevice(string deviceCode) => _devices[deviceCode] = (_devices[deviceCode].Grant, true);
 
+    /// <summary>The user follows a printed instruction, so the test does not know the device code.</summary>
+    public void ApproveAllDevices() { foreach (var code in _devices.Keys) ApproveDevice(code); }
+
     /// <summary>Invalidates an access token, like a password change or a disconnected app.</summary>
     public void Invalidate(string accessToken) => _accessTokens.TryRemove(accessToken, out _);
 

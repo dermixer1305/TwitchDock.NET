@@ -5,9 +5,19 @@ All automated tests run offline or against local Twitch CLI mock servers; none n
 | Suite | Project | Needs | CI job |
 | --- | --- | --- | --- |
 | Unit, contract and public API tests | `tests/TwitchDock.Tests` | .NET SDK only | `test` (Ubuntu and Windows × net8.0 and net10.0) |
+| Acceptance suite | `tests/TwitchDock.AcceptanceTests` | .NET SDK only | `test` (same matrix); `api-drift` for the EventSub reference |
 | Integration tests | `tests/TwitchDock.IntegrationTests` | Twitch CLI (skipped when missing) | `integration` |
 | Package smoke and native AOT | `tests/TwitchDock.PackageSmoke` (outside the solution) | Packed `artifacts/packages`; a native toolchain for AOT | `pack` |
 | Coverage evidence and release gate | `tools/Test-ApiCoverage.ps1` | PowerShell | `test` |
+| Live check with your own channel | `tests/TwitchDock.LiveCheck` | A Twitch app and a browser | none ([instructions](live-verification.md#check-it-with-your-own-channel)) |
+
+## Everything at once
+
+```sh
+pwsh ./tools/Test-Release.ps1            # Windows PowerShell: powershell -NoProfile -ExecutionPolicy Bypass -File tools/Test-Release.ps1
+```
+
+It builds the solution, runs the three test projects on both frameworks at the same time, validates the API coverage, packs the packages, runs a program with the packed packages and compiles that program to a native executable. Each check prints one line; the exit code is 1 when any of them fails. Logs are in `artifacts/release-check`. `-SkipAot` leaves out the native compilation, which needs the C++ build tools; `-Live` adds the read-only checks against the real Twitch.
 
 ## Unit and contract tests
 
@@ -17,7 +27,28 @@ dotnet test tests/TwitchDock.Tests/TwitchDock.Tests.csproj -c Release --no-build
 dotnet test tests/TwitchDock.Tests/TwitchDock.Tests.csproj -c Release --no-build -f net8.0    # one framework
 ```
 
-The suite has 984 tests per target framework. HTTP responses are simulated (`TestHttpHandler`) and time is virtual (`ManualTimeProvider`). Contract tests compare every documented response field with independent JSON fixtures in `tests/TwitchDock.Tests/Fixtures`, assert request routes, query and body encoding, check authorization preflight and error mapping, and round-trip nulls so a forgotten nullable field is detected. Other tests cover retries, rate limits, pagination, token refresh and validation, OAuth callbacks and OpenID Connect, EventSub WebSocket migration and keepalive expiry, webhook verification and routing, IRC parsing and the IRC client, dependency injection and the hosted validation service. A reflection test guards that public init-only properties keep their defaults when JSON omits a field.
+The suite has 992 tests per target framework. HTTP responses are simulated (`TestHttpHandler`) and time is virtual (`ManualTimeProvider`). Contract tests compare every documented response field with independent JSON fixtures in `tests/TwitchDock.Tests/Fixtures`, assert request routes, query and body encoding, check authorization preflight and error mapping, and round-trip nulls so a forgotten nullable field is detected. Other tests cover retries, rate limits, pagination, token refresh and validation, OAuth callbacks and OpenID Connect, EventSub WebSocket migration and keepalive expiry, webhook verification and routing, IRC parsing and the IRC client, dependency injection and the hosted validation service. A reflection test guards that public init-only properties keep their defaults when JSON omits a field.
+
+## Acceptance suite
+
+`tests/TwitchDock.AcceptanceTests` uses the SDK like an app does and plays Twitch on the other side: real HTTP, WebSocket, webhook and IRC servers on free local ports. Nothing is mocked inside the SDK, and requests to other hosts are refused.
+
+```sh
+dotnet test tests/TwitchDock.AcceptanceTests/TwitchDock.AcceptanceTests.csproj -c Release
+```
+
+| Tests | What they prove |
+| --- | --- |
+| `HelixContractTests` | Every public Helix method is called with every parameter. The server compares method, path, credentials, query, body and types with the pinned reference and answers with the documented response, once complete and once with every null that Twitch allows. All 150 endpoints and all documented parameters are reachable, and a missing scope is reported before anything is sent |
+| `EventSubDeliveryTests` | All 83 event types arrive over WebSocket and as signed webhooks, and every field of Twitch's examples is read, including subscriptions, resubscriptions, gifts, Bits, raids and Hype Trains. Also reconnects, lost connections, revocations, duplicates and forged signatures |
+| `DocumentedEventSubTests` | Every documented payload field exists in the model with the right nullability, and every subscription has the documented condition, transports and scopes. Reads the downloaded reference (`pwsh ./tools/Update-ApiInventory.ps1 -Download`); skipped without it. The daily `api-drift` workflow always runs it |
+| `OAuthFlowTests` | Every sign-in flow, refresh-token rotation across restarts, OpenID Connect with real signatures, revocation |
+| `IrcChatTests` | Sign-in, every message kind, sending, replies and reconnects over TCP and WebSocket |
+| `ResilienceTests`, `HostingTests` | Rate limits, outages, stopped servers, canceled calls; a complete app on the generic host that starts with an expired token and logs no credentials |
+| `WebhookHostSampleTests`, `LiveCheckTests` | The webhook sample as its own process; the live check against the local Twitch |
+| `DocumentationTests` | Every public type and member has an XML summary for IntelliSense |
+
+A simulation can only be as right as Twitch's documentation. What the real service does differently is found by the [live check](live-verification.md#check-it-with-your-own-channel).
 
 ## Integration tests (Twitch CLI)
 
@@ -58,7 +89,7 @@ dotnet run --project tests/TwitchDock.PackageSmoke/TwitchDock.PackageSmoke.cspro
 dotnet run --project tests/TwitchDock.PackageSmoke/TwitchDock.PackageSmoke.csproj -c Release -f net10.0 --no-restore
 ```
 
-NuGet caches packages by ID and version. After repacking an unchanged version, restore into a fresh folder (for example `--packages artifacts/smoke-cache`) so an older build of `1.0.0-rc.1` is not reused.
+NuGet caches packages by ID and version. After repacking an unchanged version, restore into a fresh folder (for example `--packages artifacts/smoke-cache`) so an older build is not reused.
 
 Native AOT publishes the same program as a native executable and runs it:
 
@@ -87,7 +118,7 @@ pwsh ./tools/Test-ApiCoverage.ps1 -RequireComplete   # validate docs/api/coverag
 pwsh ./tools/New-CoverageReport.ps1                   # regenerate docs/coverage.md
 ```
 
-On Windows PowerShell 5.1 use `powershell -NoProfile -ExecutionPolicy Bypass -File tools/Test-ApiCoverage.ps1 -RequireComplete` (same for the report). The validator rejects duplicate IDs, unknown statuses, missing official sources and evidence paths outside the repository or missing on disk. A `complete` entry needs reviewed availability (and authorization for Helix) plus `src/`, `tests/` and `docs/` evidence. `-RequireComplete` fails while any entry is neither `complete` nor `excluded`. The unit tests read the same matrix: Helix fixtures must contain every documented response field, and every registered EventSub definition must be inventoried. The weekly `api-drift` workflow refreshes the inventory from the live documentation and fails on any change; see [releases](releases.md#maintenance).
+On Windows PowerShell 5.1 use `powershell -NoProfile -ExecutionPolicy Bypass -File tools/Test-ApiCoverage.ps1 -RequireComplete` (same for the report). The validator rejects duplicate IDs, unknown statuses, missing official sources and evidence paths outside the repository or missing on disk. A `complete` entry needs reviewed availability (and authorization for Helix) plus `src/`, `tests/` and `docs/` evidence. `-RequireComplete` fails while any entry is neither `complete` nor `excluded`. The unit tests read the same matrix: Helix fixtures must contain every documented response field, and every registered EventSub definition must be inventoried. The daily `api-drift` workflow refreshes the inventory from the live documentation and fails on any change; see [releases](releases.md#maintenance).
 
 ## Live checks against Twitch
 
@@ -101,4 +132,4 @@ Without credentials it checks the real EventSub WebSocket welcome, the public iC
 
 ## Not automated
 
-Write operations, user-token flows and real EventSub notifications require a test account and channel. Selected device-authorization and chat tests were run manually; see the [live-verification report](live-verification.md). The remaining work is listed in [releases](releases.md#rc-to-100-checklist).
+Write operations, user-token flows and real EventSub notifications require a test account and channel. Selected device-authorization and chat tests were run manually; see the [live-verification report](live-verification.md). The [live check](live-verification.md#check-it-with-your-own-channel) covers sign-in, reading, subscriptions and chat with your own channel. The remaining work is listed in [releases](releases.md#live-verification-status).

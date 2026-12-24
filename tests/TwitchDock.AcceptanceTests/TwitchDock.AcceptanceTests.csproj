@@ -7,6 +7,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../src/TwitchDock.DependencyInjection/TwitchDock.DependencyInjection.csproj" />
+    <ProjectReference Include="../TwitchDock.LiveCheck/TwitchDock.LiveCheck.csproj" />
     <!-- Started as a separate process, never referenced. -->
     <ProjectReference Include="../../samples/TwitchDock.WebhookHost/TwitchDock.WebhookHost.csproj" ReferenceOutputAssembly="false" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
