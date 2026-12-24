@@ -9,6 +9,7 @@
       },
       {
         "segment": "global",
+        "broadcaster_id": "",
         "content": "hello config!",
         "version": "0.0.1"
       }
@@ -58,6 +59,11 @@
         "format_version": 1,
         "secrets": [
           {
+            "content": "c2VjcmV0LXR3by1zeW50aGV0aWMtZml4dHVyZQ==",
+            "active_at": "2026-10-09T11:00:00Z",
+            "expires_at": "2026-10-09T13:15:00Z"
+          },
+          {
             "content": "bmV3LXNlY3JldC1zeW50aGV0aWMtZml4dHVyZQ==",
             "active_at": "2026-10-09T12:10:00Z",
             "expires_at": "2126-10-09T12:10:00Z"
@@ -90,7 +96,7 @@
           "https://example.org/screenshot-1.png",
           "https://example.org/screenshot-2.png"
         ],
-        "state": "InTest",
+        "state": "Testing",
         "subscriptions_support_level": "optional",
         "summary": "Test ALL the extensions features!",
         "support_email": "support@example.org",
@@ -117,7 +123,7 @@
             "aspect_ratio_y": 9,
             "autoscale": true,
             "scale_pixels": 1024,
-            "target_height": 100,
+            "target_height": 5333,
             "size": 1,
             "zoom": true,
             "zoom_pixels": 1024,
@@ -188,7 +194,7 @@
             "aspect_ratio_y": 3,
             "autoscale": false,
             "scale_pixels": 0,
-            "target_height": 50,
+            "target_height": 10000,
             "size": 0.5,
             "zoom": false,
             "zoom_pixels": 0,
