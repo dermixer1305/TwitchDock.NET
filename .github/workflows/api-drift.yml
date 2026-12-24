@@ -19,6 +19,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
       - id: refresh
         name: Refresh the inventory from dev.twitch.tv
         shell: pwsh
@@ -35,13 +38,18 @@ jobs:
             { echo '## Twitch API drift detected'; echo '```diff'; git diff --stat -- docs/api/coverage.json src/TwitchDock.Core/TwitchScopes.cs; git diff -U0 -- docs/api/coverage.json | head -n 400; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+      # The refresh also downloads the EventSub pages, whose fields and conditions are not part of coverage.json.
+      - id: events
+        name: Compare the EventSub reference with the SDK
+        if: ${{ !cancelled() && steps.refresh.outcome == 'success' }}
+        run: dotnet test tests/TwitchDock.AcceptanceTests/TwitchDock.AcceptanceTests.csproj -c Release -f net10.0 --filter "FullyQualifiedName~DocumentedEventSubTests"
       - name: Validate the refreshed matrix
         shell: pwsh
         run: ./tools/Test-ApiCoverage.ps1 -RequireComplete
       # A failed refresh counts too: a removed endpoint or a changed page format stops the importer.
       # An open api-drift/* pull request means the drift is already being handled, so no second run is started.
       - name: Start the Claude routine
-        if: failure() && (steps.refresh.outcome == 'failure' || steps.report.outcome == 'failure')
+        if: failure() && (steps.refresh.outcome == 'failure' || steps.report.outcome == 'failure' || steps.events.outcome == 'failure')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
