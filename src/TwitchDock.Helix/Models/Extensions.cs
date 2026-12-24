@@ -230,9 +230,8 @@ public sealed class ExtensionConfigView
 public sealed class ExtensionBitsProduct
 {
     public required string Sku { get; init; }
-    /// <summary>Null when the product has no required amount: Get Extension Bits Products documents this field as nullable.
-    /// Check for null although the type does not say so.</summary>
-    public required ExtensionProductCost Cost { get; init; }
+    /// <summary>Null when the product has no required amount.</summary>
+    public required ExtensionProductCost? Cost { get; init; }
     public bool InDevelopment { get; init; }
     public required string DisplayName { get; init; }
     /// <summary>Null when the product does not expire (Twitch may send an empty string).</summary>
