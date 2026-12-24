@@ -234,12 +234,13 @@ public sealed class EventSubCommunitySystemTests
     }
 
     [Fact]
-    public void AppTokenFactoriesAreWebhookAndConduitOnlyAndOmitUnsetOptionalConditions()
+    public void AppTokenFactoriesExcludeWebSocketsAndOmitUnsetOptionalConditions()
     {
         foreach (var (spec, key, value) in AppTokenSpecs())
         {
             AssertCondition(spec, (key, value));
-            Assert.Equal(AppTokenTransports, spec.Transports);
+            // Twitch supports Drops notifications only over webhooks.
+            Assert.Equal(spec.Type == "drop.entitlement.grant" ? EventSubTransports.Webhook : AppTokenTransports, spec.Transports);
             Assert.Null(spec.AuthorizingUserId);
             Assert.Empty(spec.RequiredScopes);
             Assert.Empty(spec.AnyOfScopes);
@@ -276,15 +277,21 @@ public sealed class EventSubCommunitySystemTests
             await Assert.ThrowsAsync<ArgumentException>(() => user.SubscribeWebSocketAsync(spec, "session"));
             await Assert.ThrowsAsync<ArgumentException>(() => app.SubscribeWebSocketAsync(spec, "session"));
             await Assert.ThrowsAsync<TwitchAuthorizationException>(() => user.CreateEventSubSubscriptionAsync(spec, webhook));
-            await Assert.ThrowsAsync<TwitchAuthorizationException>(() => user.CreateEventSubSubscriptionAsync(spec, conduit));
             await app.CreateEventSubSubscriptionAsync(spec, webhook);
+            if (!spec.Transports.HasFlag(EventSubTransports.Conduit))
+            {
+                await Assert.ThrowsAsync<ArgumentException>(() => app.CreateEventSubSubscriptionAsync(spec, conduit));
+                continue;
+            }
+            await Assert.ThrowsAsync<TwitchAuthorizationException>(() => user.CreateEventSubSubscriptionAsync(spec, conduit));
             await app.CreateEventSubSubscriptionAsync(spec, conduit);
         }
-        Assert.Equal(specs.Length * 2, bodies.Count);
-        var drop = bodies.Single(b => b.GetProperty("type").GetString() == "drop.entitlement.grant" && b.GetProperty("transport").GetProperty("method").GetString() == "conduit");
+        Assert.Equal(specs.Length * 2 - 1, bodies.Count);
+        var drop = bodies.Single(b => b.GetProperty("type").GetString() == "drop.entitlement.grant");
         Assert.Equal("9001", drop.GetProperty("condition").GetProperty("organization_id").GetString());
         Assert.False(drop.GetProperty("condition").TryGetProperty("category_id", out _));
-        Assert.Equal("conduit", drop.GetProperty("transport").GetProperty("conduit_id").GetString());
+        Assert.Equal("webhook", drop.GetProperty("transport").GetProperty("method").GetString());
+        Assert.Contains(bodies, b => b.GetProperty("transport").TryGetProperty("conduit_id", out var id) && id.GetString() == "conduit");
     }
 
     [Fact]

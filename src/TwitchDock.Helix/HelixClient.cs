@@ -123,6 +123,7 @@ public sealed class HelixClient(TwitchHttpClient transport)
     public Task<EventSubSubscriptionsResponse> CreateEventSubSubscriptionAsync(CreateEventSubSubscriptionRequest request, CancellationToken cancellationToken = default)
         => CreateEventSubSubscriptionAsync(request, null, cancellationToken);
 
+    /// <summary>Creates an EventSub subscription and checks the scopes and user of a WebSocket subscription before the request is sent.</summary>
     /// <param name="request">The subscription to create.</param>
     /// <param name="webSocketUserRequirement">Subscription-specific scopes and user that Twitch checks against the user token of a WebSocket
     /// subscription. App-token transports (webhook, conduit) cannot be preflighted for user grants, so it is ignored for them.</param>

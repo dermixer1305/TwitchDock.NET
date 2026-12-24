@@ -80,8 +80,8 @@ public sealed class PinnedChatMessage
     public required string PinnedByUserLogin { get; init; }
     /// <summary>The display name of the user who pinned the message.</summary>
     public required string PinnedByUserName { get; init; }
-    /// <summary>The content of the pinned message.</summary>
-    public required PinnedChatMessageContent Message { get; init; }
+    /// <summary>The content of the pinned message; null when it is not available.</summary>
+    public PinnedChatMessageContent? Message { get; init; }
     /// <summary>When the message was pinned.</summary>
     public DateTimeOffset StartsAt { get; init; }
     /// <summary>Null when the message stays pinned until the stream ends.</summary>

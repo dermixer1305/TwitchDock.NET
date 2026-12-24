@@ -22,6 +22,7 @@ public sealed class TcpIrcConnection : IIrcConnection
     private Stream? _stream;
     private bool _closed;
 
+    /// <summary>Creates a connection that is not open yet; <see cref="ConnectAsync"/> opens it.</summary>
     /// <param name="maxLineBytes">The largest accepted line in bytes, at least 512.</param>
     public TcpIrcConnection(int maxLineBytes = DefaultMaxLineBytes) => _decoder = new IrcLineDecoder(maxLineBytes);
 

@@ -20,6 +20,7 @@ public sealed class FileTokenStore
     private const int MaxFileBytes = 64 * 1024;
     private readonly TimeProvider _time;
 
+    /// <summary>Creates a store for one token file. Nothing is read or written until <see cref="LoadAsync"/> or <see cref="SaveAsync"/> is called.</summary>
     /// <param name="path">The token file. Its directory is created on the first save.</param>
     /// <param name="timeProvider">The clock used to record when a token was saved; <see cref="TimeProvider.System"/> by default.</param>
     public FileTokenStore(string path, TimeProvider? timeProvider = null)

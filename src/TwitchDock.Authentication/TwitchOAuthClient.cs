@@ -20,6 +20,7 @@ public sealed partial class TwitchOAuthClient
     private readonly TimeProvider _time;
     private readonly OpenIdSigningKeyCache _signingKeys;
 
+    /// <summary>Creates a client for Twitch's OAuth endpoints.</summary>
     /// <param name="httpClient">Sends the OAuth requests; it is not disposed.</param>
     /// <param name="timeProvider">Clock for device polling and ID token lifetimes.</param>
     /// <param name="signingKeyCache">OpenID signing keys; defaults to <see cref="OpenIdSigningKeyCache.Shared"/>.</param>

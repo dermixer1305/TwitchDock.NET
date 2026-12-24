@@ -25,6 +25,7 @@ public sealed class EventSubWebSocketClient
     private readonly ILogger _logger;
     private int _running;
 
+    /// <summary>Creates a client that connects when <see cref="RunAsync"/> is called.</summary>
     /// <param name="connectionFactory">Creates a connection per session; defaults to <see cref="ClientWebSocketConnection"/>.</param>
     /// <param name="deduplicator">Suppresses redelivered message IDs.</param>
     /// <param name="timeProvider">Clock for keepalive and backoff timing.</param>
@@ -42,6 +43,7 @@ public sealed class EventSubWebSocketClient
         _logger = logger ?? NullLogger<EventSubWebSocketClient>.Instance;
     }
 
+    /// <summary>Connects to EventSub, delivers messages to the callbacks and reconnects after failures until <paramref name="cancellationToken"/> is cancelled.</summary>
     /// <param name="onSession">Create subscriptions promptly when resubscribe is true. False indicates a Twitch session migration.</param>
     /// <param name="onMessage">Handle notifications and revocations. Exceptions stop the client and propagate to its host.</param>
     /// <param name="cancellationToken">Stops the client and closes the connection.</param>

@@ -51,6 +51,7 @@ public sealed class TwitchIrcClient
     private Session? _session;
     private int _running;
 
+    /// <summary>Creates a client that connects when <see cref="RunAsync"/> is called.</summary>
     /// <param name="tokens">Supplies the user access token. It needs <c>chat:read</c>, and <c>chat:edit</c> to send; known scopes are checked before use.</param>
     /// <param name="options">Login, endpoint, capabilities, rate limits and timing.</param>
     /// <param name="connectionFactory">Creates a transport per connection attempt. Defaults to <see cref="WebSocketIrcConnection"/>, or <see cref="TcpIrcConnection"/> for irc:// and ircs:// endpoints.</param>

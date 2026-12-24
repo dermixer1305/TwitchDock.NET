@@ -22,14 +22,14 @@ public sealed class ChannelTeam
     public string? BackgroundImageUrl { get; init; }
     /// <summary>The URL of the team's banner; null when none is set.</summary>
     public string? Banner { get; init; }
-    /// <summary>When the team was created.</summary>
-    public DateTimeOffset CreatedAt { get; init; }
-    /// <summary>When the team was last updated.</summary>
-    public DateTimeOffset UpdatedAt { get; init; }
+    /// <summary>When the team was created; null when Twitch does not report it.</summary>
+    public DateTimeOffset? CreatedAt { get; init; }
+    /// <summary>When the team was last updated; null when Twitch does not report it.</summary>
+    public DateTimeOffset? UpdatedAt { get; init; }
     /// <summary>The team's description. It may contain Markdown, HTML and line breaks.</summary>
     public required string Info { get; init; }
-    /// <summary>The URL of the team logo's thumbnail.</summary>
-    public required string ThumbnailUrl { get; init; }
+    /// <summary>The URL of the team logo's thumbnail; null when no logo is set.</summary>
+    public string? ThumbnailUrl { get; init; }
     /// <summary>The team's name.</summary>
     public required string TeamName { get; init; }
     /// <summary>The team's display name.</summary>
@@ -47,14 +47,14 @@ public sealed class TwitchTeam
     public string? BackgroundImageUrl { get; init; }
     /// <summary>The URL of the team's banner; null when none is set.</summary>
     public string? Banner { get; init; }
-    /// <summary>When the team was created.</summary>
-    public DateTimeOffset CreatedAt { get; init; }
-    /// <summary>When the team was last updated.</summary>
-    public DateTimeOffset UpdatedAt { get; init; }
+    /// <summary>When the team was created; null when Twitch does not report it.</summary>
+    public DateTimeOffset? CreatedAt { get; init; }
+    /// <summary>When the team was last updated; null when Twitch does not report it.</summary>
+    public DateTimeOffset? UpdatedAt { get; init; }
     /// <summary>The team's description. It may contain Markdown, HTML and line breaks.</summary>
     public required string Info { get; init; }
-    /// <summary>The URL of the team logo's thumbnail.</summary>
-    public required string ThumbnailUrl { get; init; }
+    /// <summary>The URL of the team logo's thumbnail; null when no logo is set.</summary>
+    public string? ThumbnailUrl { get; init; }
     /// <summary>The team's name.</summary>
     public required string TeamName { get; init; }
     /// <summary>The team's display name.</summary>

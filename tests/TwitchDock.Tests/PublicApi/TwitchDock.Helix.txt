@@ -911,13 +911,13 @@ sealed class TwitchDock.Helix.Models.ChannelTeam
     BroadcasterId: System.String { get; init; }
     BroadcasterLogin: System.String { get; init; }
     BroadcasterName: System.String { get; init; }
-    CreatedAt: System.DateTimeOffset { get; init; }
+    CreatedAt: System.DateTimeOffset? { get; init; }
     Id: System.String { get; init; }
     Info: System.String { get; init; }
     TeamDisplayName: System.String { get; init; }
     TeamName: System.String { get; init; }
     ThumbnailUrl: System.String { get; init; }
-    UpdatedAt: System.DateTimeOffset { get; init; }
+    UpdatedAt: System.DateTimeOffset? { get; init; }
 sealed class TwitchDock.Helix.Models.ChannelVip
     .ctor()
     UserId: System.String { get; init; }
@@ -2425,13 +2425,13 @@ sealed class TwitchDock.Helix.Models.TwitchTeam
     .ctor()
     BackgroundImageUrl: System.String { get; init; }
     Banner: System.String { get; init; }
-    CreatedAt: System.DateTimeOffset { get; init; }
+    CreatedAt: System.DateTimeOffset? { get; init; }
     Id: System.String { get; init; }
     Info: System.String { get; init; }
     TeamDisplayName: System.String { get; init; }
     TeamName: System.String { get; init; }
     ThumbnailUrl: System.String { get; init; }
-    UpdatedAt: System.DateTimeOffset { get; init; }
+    UpdatedAt: System.DateTimeOffset? { get; init; }
     Users: System.Collections.Generic.IReadOnlyList<TwitchDock.Helix.Models.TeamMember> { get; init; }
 sealed class TwitchDock.Helix.Models.TwitchUser
     .ctor()

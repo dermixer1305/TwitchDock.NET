@@ -21,6 +21,7 @@ public sealed class MessageDeduplicator
     private readonly bool _throwWhenFull;
     private long _evicted;
 
+    /// <summary>Creates a deduplicator that remembers message IDs in memory.</summary>
     /// <param name="retention">How long an accepted ID is remembered; defaults to <see cref="DefaultRetention"/>.</param>
     /// <param name="capacity">The maximum number of retained IDs; defaults to <see cref="DefaultCapacity"/>.</param>
     /// <param name="timeProvider">Clock for expiry.</param>
