@@ -4,6 +4,7 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Commercials and the ad schedule.</summary>
 public sealed class AdsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));

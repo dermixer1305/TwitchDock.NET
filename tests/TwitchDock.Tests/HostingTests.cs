@@ -12,6 +12,25 @@ public sealed class HostingTests
     private const string Valid = """{"client_id":"client","login":"user","scopes":["chat:read"],"user_id":"1","expires_in":3600}""";
 
     [Fact]
+    public async Task HostedServiceRetriesWhenTheConnectionBreaksInsideTheResponse()
+    {
+        var time = new ManualTimeProvider();
+        var calls = 0;
+        using var http = new HttpClient(new TestHttpHandler((_, _) => Task.FromResult(Interlocked.Increment(ref calls) == 1
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ResetContent() }
+            : TestHttpHandler.Json(Valid))));
+        var validated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var service = new TwitchTokenValidationService(new TwitchOAuthClient(http), new StaticAccessTokenProvider(new("token")),
+            new() { ExpectedClientId = "client", OnValidated = (_, _) => { validated.SetResult(); return Task.CompletedTask; } }, time);
+        await service.StartAsync(CancellationToken.None);
+        await ManualTimeProvider.WaitUntilAsync(() => time.TimerCount == 1 || service.ExecuteTask!.IsCompleted);
+        Assert.False(service.ExecuteTask!.IsCompleted, "A reset connection must not stop the host.");
+        time.Advance(TimeSpan.FromSeconds(30));
+        await validated.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await service.StopAsync(CancellationToken.None);
+    }
+
+    [Fact]
     public async Task ValidationLoopRefreshesOnceWhenTwitchRejectsTheToken()
     {
         var provider = new RotatingProvider();

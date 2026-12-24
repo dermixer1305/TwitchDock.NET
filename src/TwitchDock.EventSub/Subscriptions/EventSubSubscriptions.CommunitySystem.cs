@@ -92,7 +92,7 @@ public static partial class EventSubSubscriptions
 
     /// <summary>
     /// drop.entitlement.grant v1. Authorization: an app access token whose client is owned by a member of the organization.
-    /// Webhook and conduit transports only; notifications are batched (see <see cref="EventSubEvents.DropEntitlementGrantV1"/>).
+    /// Webhook transport only; notifications are batched (see <see cref="EventSubEvents.DropEntitlementGrantV1"/>).
     /// </summary>
     /// <param name="organizationId">The organization that owns the game on the developer portal.</param>
     /// <param name="categoryId">Optional category (game) filter.</param>
@@ -101,7 +101,7 @@ public static partial class EventSubSubscriptions
     {
         Type = "drop.entitlement.grant", Version = "1",
         Condition = Create(Required("organization_id", organizationId), Optional("category_id", categoryId), Optional("campaign_id", campaignId)),
-        Transports = CommunitySystemSpecs.AppTokenTransports, IsBatchingEnabled = true,
+        Transports = EventSubTransports.Webhook, IsBatchingEnabled = true,
     };
 
     /// <summary>

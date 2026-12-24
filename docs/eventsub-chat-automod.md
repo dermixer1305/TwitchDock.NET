@@ -51,8 +51,9 @@ Webhook and conduit subscriptions use an app token, so the user's grant to your 
   (`Cheermote`, `Emote`, `Mention`, `Gif`) is populated. Render `Gif.Url` unmodified.
 - **Chat message metadata.** `MessageType`, `Badges`, `Cheer`, `Color`, `Reply` (parent and thread), `ChannelPointsCustomRewardId` and
   `ChannelPointsAnimationId` are modeled. In shared chat, `SourceBroadcasterUser*`, `SourceMessageId`, `SourceBadges` and `IsSourceOnly` describe
-  the originating channel; they are null for messages sent in the subscribed broadcaster's own channel. `Color`, `MessageType`, badge `Info`
-  and the notification's `ChatterUserLogin` read as empty strings and every list as empty when Twitch omits them or sends null.
+  the originating channel; they are null for messages sent in the subscribed broadcaster's own channel. `Color`, `MessageType` and
+  badge `Info` read as empty strings and every list as empty when Twitch omits them or sends null. A notification's `ChatterUserId`,
+  `ChatterUserName` and `ChatterUserLogin` are null when `ChatterIsAnonymous` is true, for example for an anonymous gift.
 - **Chat notifications.** `NoticeType` selects exactly one variant property: `Sub`, `Resub`, `SubGift`, `CommunitySubGift`, `GiftPaidUpgrade`,
   `PrimePaidUpgrade`, `PayItForward`, `Raid`, `Unraid` (an empty object), `Announcement`, `BitsBadgeTier`, `CharityDonation`, `WatchStreak`,
   `Modiversary` or `GiftedDropsSummary`. `shared_chat_*` notice types populate the matching `SharedChat*` property instead and fill the

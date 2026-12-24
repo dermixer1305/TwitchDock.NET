@@ -6,39 +6,67 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix;
 
+/// <summary>The Twitch Helix API. Endpoints are grouped by resource, for example <see cref="Chat"/> or <see cref="Streams"/>.</summary>
+/// <param name="transport">The transport that sends the requests. Share it with every client of the same authorization.</param>
 public sealed class HelixClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+    /// <summary>Commercials and the ad schedule.</summary>
     public AdsClient Ads { get; } = new(transport);
+    /// <summary>Downloadable analytics reports for extensions and games.</summary>
     public AnalyticsClient Analytics { get; } = new(transport);
+    /// <summary>Games and categories.</summary>
     public GamesClient Games { get; } = new(transport);
+    /// <summary>Search for categories and channels.</summary>
     public SearchClient Search { get; } = new(transport);
+    /// <summary>Creator goals.</summary>
     public GoalsClient Goals { get; } = new(transport);
+    /// <summary>Raids.</summary>
     public RaidsClient Raids { get; } = new(transport);
+    /// <summary>Clips: creating, finding and downloading them.</summary>
     public ClipsClient Clips { get; } = new(transport);
+    /// <summary>Published videos: past broadcasts, highlights and uploads.</summary>
     public VideosClient Videos { get; } = new(transport);
+    /// <summary>Charity campaigns and donations.</summary>
     public CharityClient Charity { get; } = new(transport);
+    /// <summary>Teams and their members.</summary>
     public TeamsClient Teams { get; } = new(transport);
+    /// <summary>Channel information, editors, followed channels and followers.</summary>
     public ChannelsClient Channels { get; } = new(transport);
+    /// <summary>Live streams, stream markers and the stream key.</summary>
     public StreamsClient Streams { get; } = new(transport);
+    /// <summary>Channel subscriptions.</summary>
     public SubscriptionsClient Subscriptions { get; } = new(transport);
+    /// <summary>Bits: the leaderboard, Cheermotes, extension transactions and custom Power-ups.</summary>
     public BitsClient Bits { get; } = new(transport);
+    /// <summary>Channel Points custom rewards and their redemptions.</summary>
     public ChannelPointsClient ChannelPoints { get; } = new(transport);
+    /// <summary>Polls.</summary>
     public PollsClient Polls { get; } = new(transport);
+    /// <summary>Channel Points Predictions.</summary>
     public PredictionsClient Predictions { get; } = new(transport);
+    /// <summary>User accounts, blocked users and installed extensions.</summary>
     public UsersClient Users { get; } = new(transport);
+    /// <summary>Private messages between users.</summary>
     public WhispersClient Whispers { get; } = new(transport);
+    /// <summary>The channel's stream schedule.</summary>
     public ScheduleClient Schedule { get; } = new(transport);
+    /// <summary>EventSub conduits and their shards.</summary>
     public ConduitsClient Conduits { get; } = new(transport);
+    /// <summary>The current Hype Train and the channel's records.</summary>
     public HypeTrainClient HypeTrain { get; } = new(transport);
+    /// <summary>Chat: chatters, emotes, badges, settings, announcements, Shoutouts and pinned messages.</summary>
     public ChatClient Chat { get; } = new(transport);
+    /// <summary>Moderation: AutoMod, bans, blocked terms, moderators, VIPs, Shield Mode and warnings.</summary>
     public ModerationClient Moderation { get; } = new(transport);
     // <group:moderation-a>
     // </group:moderation-a>
     // <group:moderation-b>
     // </group:moderation-b>
     // <group:chat-a>
+    /// <summary>Stream tags defined by Twitch.</summary>
     public TagsClient Tags { get; } = new(transport);
+    /// <summary>Content classification labels.</summary>
     public ContentClassificationClient ContentClassification { get; } = new(transport);
     // </group:chat-a>
     // <group:chat-b>
@@ -46,9 +74,11 @@ public sealed class HelixClient(TwitchHttpClient transport)
     // <group:extensions>
     /// <summary>EBS JWT endpoints require a separate client built on ExtensionJwtTokenProvider; see docs/helix-extensions.md.</summary>
     public ExtensionsClient Extensions { get; } = new(transport);
+    /// <summary>Drops entitlements.</summary>
     public EntitlementsClient Entitlements { get; } = new(transport);
     // </group:extensions>
     // <group:guest-star>
+    /// <summary>Guest Star sessions, invitations and slots.</summary>
     public GuestStarClient GuestStar { get; } = new(transport);
     // </group:guest-star>
 
@@ -56,12 +86,18 @@ public sealed class HelixClient(TwitchHttpClient transport)
     public Task<HelixPage<TwitchUser>> GetUsersAsync(GetUsersRequest? request = null, CancellationToken cancellationToken = default)
         => Users.GetUsersAsync(request, cancellationToken);
 
+    /// <summary>Gets one page of live streams, most viewers first. Channels that are offline are left out.</summary>
     public Task<HelixPage<TwitchStream>> GetStreamsAsync(GetStreamsRequest? request = null, CancellationToken cancellationToken = default)
         => Streams.GetStreamsAsync(request, cancellationToken);
 
+    /// <summary>
+    /// Enumerates every live stream, fetching further pages of <see cref="GetStreamsAsync"/> on demand. An <c>After</c> cursor in the request sets
+    /// the starting page.
+    /// </summary>
     public IAsyncEnumerable<TwitchStream> EnumerateStreamsAsync(GetStreamsRequest? request = null, CancellationToken cancellationToken = default)
         => Streams.EnumerateStreamsAsync(request, cancellationToken);
 
+    /// <summary>Gets title, category, language and tags of 1 to 100 channels. Works for offline channels too.</summary>
     public Task<HelixPage<ChannelInformation>> GetChannelInformationAsync(IReadOnlyList<string> broadcasterIds, CancellationToken cancellationToken = default)
         => Channels.GetChannelInformationAsync(broadcasterIds, cancellationToken);
 
@@ -80,9 +116,14 @@ public sealed class HelixClient(TwitchHttpClient transport)
             authorization: new(request.Pin == true ? [TwitchScopes.UserWriteChat, TwitchScopes.ModeratorManageChatMessages] : [TwitchScopes.UserWriteChat], true, request.SenderId, !request.ForSourceOnly.HasValue), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Creates an EventSub subscription. WebSocket subscriptions need a user token, webhooks and conduits an app token. The typed specs in
+    /// TwitchDock.EventSub build the request for you.
+    /// </summary>
     public Task<EventSubSubscriptionsResponse> CreateEventSubSubscriptionAsync(CreateEventSubSubscriptionRequest request, CancellationToken cancellationToken = default)
         => CreateEventSubSubscriptionAsync(request, null, cancellationToken);
 
+    /// <summary>Creates an EventSub subscription and checks the scopes and user of a WebSocket subscription before the request is sent.</summary>
     /// <param name="request">The subscription to create.</param>
     /// <param name="webSocketUserRequirement">Subscription-specific scopes and user that Twitch checks against the user token of a WebSocket
     /// subscription. App-token transports (webhook, conduit) cannot be preflighted for user grants, so it is ignored for them.</param>
@@ -122,6 +163,9 @@ public sealed class HelixClient(TwitchHttpClient transport)
                 : new([], allowAppToken: true, allowUserToken: false), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Gets one page of EventSub subscriptions. A user token sees its WebSocket subscriptions, an app token the webhook and conduit ones.
+    /// </summary>
     public Task<EventSubSubscriptionsResponse> GetEventSubSubscriptionsAsync(GetEventSubSubscriptionsRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();
@@ -130,12 +174,17 @@ public sealed class HelixClient(TwitchHttpClient transport)
             [new("status", request.Status), new("type", request.Type), new("user_id", request.UserId), new("subscription_id", request.SubscriptionId), new("conduit_id", request.ConduitId), new("after", request.After)], cancellationToken: cancellationToken);
     }
 
+    /// <summary>Deletes an EventSub subscription.</summary>
     public Task DeleteEventSubSubscriptionAsync(string id, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         return _transport.SendAsync(HttpMethod.Delete, "eventsub/subscriptions", [new("id", id)], cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every subscription, fetching further pages of <see cref="GetEventSubSubscriptionsAsync"/> on demand. An <c>After</c> cursor in the
+    /// request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<EventSubSubscription> EnumerateEventSubSubscriptionsAsync(GetEventSubSubscriptionsRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();

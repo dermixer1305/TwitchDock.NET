@@ -15,7 +15,7 @@ Das Projekt wurde eigenständig neu entwickelt. Es ist weder ein offizielles Twi
 ## Installation
 
 ```sh
-dotnet add package TwitchDock.DependencyInjection --prerelease
+dotnet add package TwitchDock.DependencyInjection
 ```
 
 Dieses eine Paket bringt alle Module mit. Außerdem brauchst du eine **Client-ID**: Registriere eine Anwendung in der [Twitch-Entwicklerkonsole](https://dev.twitch.tv/console/apps) und kopiere ihre Client-ID. Das [deutsche Tutorial](docs/tutorial.de.md) zeigt die Registrierung Schritt für Schritt.
@@ -287,7 +287,7 @@ Jede Operation akzeptiert ein `CancellationToken`. Die JSON-Verarbeitung ist que
 
 ## Stand der Veröffentlichung
 
-**1.0.0-rc.7 ist eine Vorabversion.** Alle Helix-Endpunkte (150) und EventSub-Typen (83) der offiziellen Dokumentation vom 24.12.2026 haben typisierte Modelle, Rechteprüfungen, Tests und Dokumentation ([Abdeckungsbericht](docs/coverage.md)). In der CI laufen 967 Unit- und Vertragstests pro Zielplattform, Integrationstests mit der Twitch CLI und Native-AOT-Prüfungen. Anmeldung, API-Abfragen und Chat wurden live gegen Twitch getestet. IRC, öffentliche Webhooks, Wiederverbindungen und Token-Erneuerung brauchen noch umfassendere Live-Tests ([Testbericht](docs/live-verification.md)). Öffentliche APIs können sich bis 1.0.0 noch ändern.
+**1.0.0 ist die erste stabile Version.** Alle Helix-Endpunkte (150) und EventSub-Typen (83) der offiziellen Dokumentation vom 24.12.2026 haben typisierte Modelle, Rechteprüfungen, Tests und Dokumentation ([Abdeckungsbericht](docs/coverage.md)). Jeder öffentliche Member hat einen XML-Kommentar (auf Englisch), den dein Editor beim Überfahren mit der Maus anzeigt. In der CI laufen 992 Unit- und Vertragstests pro Zielplattform, [Abnahmetests](docs/testing.md#acceptance-suite), die das ganze SDK gegen ein lokales Twitch benutzen, Integrationstests mit der Twitch CLI und Native-AOT-Prüfungen. Anmeldung, API-Abfragen, Chat über EventSub und IRC, Wiederverbindungen, Token-Erneuerung und Webhooks wurden auch live geprüft. Schreibende Operationen, Conduits sowie APIs für Affiliates, Extensions und Drops nicht; der [Testbericht](docs/live-verification.md) nennt die Einzelheiten und zeigt, wie du das SDK mit deinem eigenen Kanal prüfst. Die öffentliche API folgt der semantischen Versionierung ([Regeln](docs/releases.md#versioning)).
 
 ## Weitere Dokumentation
 

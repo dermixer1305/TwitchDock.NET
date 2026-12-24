@@ -29,6 +29,20 @@ public sealed class EventSubChatAutomodTests
         => new(new(http, new StaticAccessTokenProvider(token), new() { ClientId = "client", MaxTransientRetries = 0, MaxRateLimitRetries = 0 }));
 
     [Fact]
+    public void AnonymousNotificationsCarryNoChatter()
+    {
+        var json = System.Text.Json.Nodes.JsonNode.Parse(ContractAssertions.Fixture("eventsub-chat-automod.json", "channel.chat.notification@1"))!;
+        json["chatter_is_anonymous"] = true;
+        foreach (var name in (string[])["chatter_user_id", "chatter_user_name", "chatter_user_login"]) json[name] = null;
+        var notice = EventSubEvents.ChannelChatNotificationV1.Deserialize(System.Text.Json.JsonSerializer.SerializeToElement(json));
+        Assert.True(notice.ChatterIsAnonymous);
+        Assert.Null(notice.ChatterUserId);
+        Assert.Null(notice.ChatterUserName);
+        Assert.Null(notice.ChatterUserLogin);
+        Assert.Equal("recipient", notice.PayItForward!.RecipientUserLogin);
+    }
+
+    [Fact]
     public void EveryGroupDefinitionIsRegisteredAndHasAFixture()
     {
         foreach (var id in GroupIds)

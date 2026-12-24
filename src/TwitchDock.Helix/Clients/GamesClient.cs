@@ -8,6 +8,7 @@ public sealed class GamesClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>Gets games or categories by ID, name or IGDB ID, at most 100 in total.</summary>
     public Task<HelixPage<TwitchGame>> GetGamesAsync(GetGamesRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -20,6 +21,7 @@ public sealed class GamesClient(TwitchHttpClient transport)
             new HelixQuery().AddValues("id", request.Ids).AddValues("name", request.Names).AddValues("igdb_id", request.IgdbIds), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets one page of the categories with the most current viewers.</summary>
     public Task<HelixPage<TwitchGame>> GetTopGamesAsync(GetTopGamesRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();
@@ -29,6 +31,10 @@ public sealed class GamesClient(TwitchHttpClient transport)
 #pragma warning restore CS0618
     }
 
+    /// <summary>
+    /// Enumerates every category, fetching further pages of <see cref="GetTopGamesAsync"/> on demand. An <c>After</c> cursor in the request sets the
+    /// starting page.
+    /// </summary>
     public IAsyncEnumerable<TwitchGame> EnumerateTopGamesAsync(GetTopGamesRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();

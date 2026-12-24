@@ -2,16 +2,28 @@ using System.Net;
 
 namespace TwitchDock.Core;
 
+/// <summary>The client ID, endpoint and limits of a <see cref="TwitchHttpClient"/>.</summary>
 public sealed class TwitchHttpOptions
 {
     /// <summary>The default <see cref="MaxResponseContentBytes"/>: 32 MiB.</summary>
     public const long DefaultMaxResponseContentBytes = 32L * 1024 * 1024;
 
+    /// <summary>The client ID of your application, sent with every request. It must match the client ID the access token was issued to.</summary>
     public required string ClientId { get; init; }
+    /// <summary>
+    /// The API root, <c>https://api.twitch.tv/helix/</c> by default. HTTPS is required except for loopback hosts such as the Twitch CLI mock API.
+    /// </summary>
     public Uri BaseAddress { get; init => field = value ?? new("https://api.twitch.tv/helix/"); } = new("https://api.twitch.tv/helix/");
+    /// <summary>How often a request is repeated after HTTP 429; 2 by default. Zero turns these retries off.</summary>
     public int MaxRateLimitRetries { get; init; } = 2;
+    /// <summary>
+    /// How often a GET request is repeated after HTTP 500, 502, 503 or 504; 2 by default. Zero turns these retries off, and other methods are never
+    /// repeated.
+    /// </summary>
     public int MaxTransientRetries { get; init; } = 2;
+    /// <summary>The longest wait before a retry; 2 minutes by default. When Twitch asks for more, the error is reported instead.</summary>
     public TimeSpan MaxRetryDelay { get; init; } = TimeSpan.FromMinutes(2);
+    /// <summary>The wait before a retry when Twitch names none; 1 second by default.</summary>
     public TimeSpan FallbackRetryDelay { get; init; } = TimeSpan.FromSeconds(1);
 
     /// <summary>

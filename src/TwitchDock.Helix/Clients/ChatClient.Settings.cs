@@ -90,6 +90,7 @@ public sealed partial class ChatClient
     public Task UpdatePinnedChatMessageAsync(string broadcasterId, string moderatorId, string messageId, int? durationSeconds = null, CancellationToken cancellationToken = default)
         => SendPinChangeAsync(HttpMethod.Patch, broadcasterId, moderatorId, messageId, durationSeconds, cancellationToken);
 
+    /// <summary>Unpins the message. Requires <c>moderator:manage:chat_messages</c>.</summary>
     public Task UnpinChatMessageAsync(string broadcasterId, string moderatorId, string messageId, CancellationToken cancellationToken = default)
         => SendPinChangeAsync(HttpMethod.Delete, broadcasterId, moderatorId, messageId, null, cancellationToken);
 

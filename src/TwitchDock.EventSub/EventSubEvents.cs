@@ -10,12 +10,15 @@ public static partial class EventSubEvents
     private static readonly Lazy<FrozenDictionary<(string Type, string Version), IEventSubEventDefinition>> Registry =
         new(() => Definitions().ToFrozenDictionary(d => (d.Type, d.Version)));
 
+    /// <summary><c>stream.online</c> version 1, delivered as <see cref="StreamOnlineEvent"/>.</summary>
     public static EventSubEventDefinition<StreamOnlineEvent> StreamOnlineV1 { get; } = new("stream.online", "1", EventSubEventsJsonContext.Default.StreamOnlineEvent);
+    /// <summary><c>stream.offline</c> version 1, delivered as <see cref="StreamOfflineEvent"/>.</summary>
     public static EventSubEventDefinition<StreamOfflineEvent> StreamOfflineV1 { get; } = new("stream.offline", "1", EventSubEventsJsonContext.Default.StreamOfflineEvent);
 
     /// <summary>All registered definitions.</summary>
     public static IReadOnlyCollection<IEventSubEventDefinition> All => Registry.Value.Values;
 
+    /// <summary>Finds the definition of a subscription type and version. Returns false when this SDK version does not know it.</summary>
     public static bool TryGetDefinition(string type, string version, [NotNullWhen(true)] out IEventSubEventDefinition? definition)
     {
         ArgumentNullException.ThrowIfNull(type);

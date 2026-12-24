@@ -15,7 +15,7 @@ This is an independent community project, written from scratch. It is not affili
 ## Install
 
 ```sh
-dotnet add package TwitchDock.DependencyInjection --prerelease
+dotnet add package TwitchDock.DependencyInjection
 ```
 
 This one package brings in all modules. You also need a **client ID**: register an application in the [Twitch developer console](https://dev.twitch.tv/console/apps) and copy its client ID. The [tutorial](https://github.com/dermixer1305/TwitchDock.NET/blob/main/docs/tutorial.md) walks through the registration step by step.
@@ -287,7 +287,7 @@ Every operation accepts a `CancellationToken`. JSON serialization is source-gene
 
 ## Release status
 
-**1.0.0-rc.7 is a release candidate.** Every Helix endpoint (150) and EventSub type (83) in the official documentation of 2026-12-24 has typed models, scope checks, tests and documentation ([coverage report](https://github.com/dermixer1305/TwitchDock.NET/blob/main/docs/coverage.md)). 967 unit and contract tests per framework, Twitch CLI integration tests and native AOT checks run in CI. Sign-in, API reads and chat were verified live against Twitch. IRC, public webhooks, reconnects and token-refresh rotation still need broader live testing ([live-test report](https://github.com/dermixer1305/TwitchDock.NET/blob/main/docs/live-verification.md)). Public APIs may still change before 1.0.0.
+**1.0.0 is the first stable version.** Every Helix endpoint (150) and EventSub type (83) in the official documentation of 2026-12-24 has typed models, scope checks, tests and documentation ([coverage report](https://github.com/dermixer1305/TwitchDock.NET/blob/main/docs/coverage.md)). Every public member has an XML comment, so your editor explains it on hover. CI runs 992 unit and contract tests per framework, an [acceptance suite](https://github.com/dermixer1305/TwitchDock.NET/blob/main/docs/testing.md#acceptance-suite) that uses the whole SDK against a local Twitch, Twitch CLI integration tests and native AOT checks. Sign-in, API reads, chat over EventSub and IRC, reconnects, token rotation and webhooks were also verified live. Write operations, conduits and APIs for affiliates, extensions and Drops were not; the [live-test report](https://github.com/dermixer1305/TwitchDock.NET/blob/main/docs/live-verification.md) lists the details and shows how to check the SDK with your own channel. The public API follows semantic versioning ([versioning](https://github.com/dermixer1305/TwitchDock.NET/blob/main/docs/releases.md#versioning)).
 
 ## Documentation
 

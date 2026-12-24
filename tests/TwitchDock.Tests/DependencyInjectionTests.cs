@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using TwitchDock.Authentication;
 using TwitchDock.Chat;
 using TwitchDock.Core;
@@ -10,6 +11,37 @@ namespace TwitchDock.Tests;
 
 public sealed class DependencyInjectionTests
 {
+    [Fact]
+    public async Task HttpLoggingNeverWritesTheAccessToken()
+    {
+        var log = new CollectingLoggerProvider();
+        var services = new ServiceCollection();
+        // Trace is the level at which IHttpClientFactory writes request headers.
+        services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddProvider(log));
+        services.AddTwitchDock(new() { ClientId = "client" }, _ => new StaticAccessTokenProvider(new("secret-token")));
+        Task<HttpResponseMessage> Respond(HttpRequestMessage request, CancellationToken _) => Task.FromResult(TestHttpHandler.Json(
+            request.RequestUri!.Host == "id.twitch.tv" ? """{"client_id":"client","scopes":[],"expires_in":60}""" : """{"data":[]}"""));
+        services.AddHttpClient("TwitchDock.Helix").ConfigurePrimaryHttpMessageHandler(() => new TestHttpHandler(Respond));
+        services.AddHttpClient<TwitchOAuthClient>().ConfigurePrimaryHttpMessageHandler(() => new TestHttpHandler(Respond));
+        await using var provider = services.BuildServiceProvider();
+        await provider.GetRequiredService<HelixClient>().Users.GetUsersAsync(new() { Ids = ["1"] });
+        await provider.GetRequiredService<TwitchOAuthClient>().ValidateAsync("secret-token");
+        Assert.Contains(log.Messages, m => m.Contains("Client-Id", StringComparison.Ordinal));
+        // Each of the two clients logs the headers twice: before and after its message handlers.
+        Assert.Equal(4, log.Messages.Count(m => m.Contains("Authorization: *", StringComparison.Ordinal)));
+        Assert.DoesNotContain(log.Messages, m => m.Contains("secret-token", StringComparison.Ordinal));
+    }
+
+    private sealed class CollectingLoggerProvider : ILoggerProvider, ILogger
+    {
+        public System.Collections.Concurrent.ConcurrentQueue<string> Messages { get; } = new();
+        public ILogger CreateLogger(string categoryName) => this;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull { Messages.Enqueue(state.ToString() ?? ""); return null; }
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) => Messages.Enqueue(formatter(state, exception));
+        public void Dispose() { }
+    }
+
     [Fact]
     public void ResolvesModulesWithSharedTransportAndIndependentSocketClients()
     {

@@ -25,5 +25,6 @@ public sealed class ExtensionSecret
 
     internal ReadOnlySpan<byte> Key => _key;
 
+    /// <summary>Returns a description in which credentials are redacted.</summary>
     public override string ToString() => "ExtensionSecret [redacted]";
 }

@@ -20,6 +20,7 @@ public sealed partial class TwitchOAuthClient
     private readonly TimeProvider _time;
     private readonly OpenIdSigningKeyCache _signingKeys;
 
+    /// <summary>Creates a client for Twitch's OAuth endpoints.</summary>
     /// <param name="httpClient">Sends the OAuth requests; it is not disposed.</param>
     /// <param name="timeProvider">Clock for device polling and ID token lifetimes.</param>
     /// <param name="signingKeyCache">OpenID signing keys; defaults to <see cref="OpenIdSigningKeyCache.Shared"/>.</param>
@@ -30,6 +31,9 @@ public sealed partial class TwitchOAuthClient
         _signingKeys = signingKeyCache ?? OpenIdSigningKeyCache.Shared;
     }
 
+    /// <summary>
+    /// Creates a random <c>state</c> value. Save it in the browser session that starts the login and check it with <see cref="ValidateState"/>.
+    /// </summary>
     public static string CreateState() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
 
     /// <summary>Compare the callback state to the single-use value saved in the initiating browser session.</summary>
@@ -37,6 +41,14 @@ public sealed partial class TwitchOAuthClient
         => !string.IsNullOrEmpty(expected) && !string.IsNullOrEmpty(actual) &&
            CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(actual));
 
+    /// <summary>Creates the page to send the user to for the authorization code flow or the implicit grant flow.</summary>
+    /// <param name="clientId">Your application's client ID.</param>
+    /// <param name="redirectUri">A redirect URI registered for the application.</param>
+    /// <param name="scopes">The scopes to request; see <see cref="TwitchScopes"/>.</param>
+    /// <param name="state">A value from <see cref="CreateState"/>.</param>
+    /// <param name="forceVerify">Whether the user must confirm again although they already authorized the app.</param>
+    /// <param name="implicitGrant">True returns an access token in the URI fragment, false an authorization code in the query.</param>
+    /// <exception cref="ArgumentException">An argument is blank, or the redirect URI is not allowed.</exception>
     public static Uri CreateAuthorizationUri(string clientId, Uri redirectUri, IEnumerable<string> scopes, string state, bool forceVerify = false, bool implicitGrant = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(clientId);
@@ -101,9 +113,21 @@ public sealed partial class TwitchOAuthClient
     private static Uri BuildAuthorizeUri(Dictionary<string, string> values)
         => new(Authority, "authorize?" + string.Join('&', values.Select(p => $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(p.Value)}")));
 
+    /// <summary>Gets an app access token with the client credentials flow.</summary>
+    /// <param name="clientId">Your application's client ID.</param>
+    /// <param name="clientSecret">Your application's client secret.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="TwitchApiException">Twitch rejected the credentials.</exception>
     public Task<OAuthTokenResponse> GetAppTokenAsync(string clientId, string clientSecret, CancellationToken cancellationToken = default)
         => TokenAsync(Credentials(clientId, clientSecret, "client_credentials"), cancellationToken);
 
+    /// <summary>Exchanges an authorization code for user tokens.</summary>
+    /// <param name="clientId">Your application's client ID.</param>
+    /// <param name="clientSecret">Your application's client secret.</param>
+    /// <param name="code">The code from the redirect; it can be used once.</param>
+    /// <param name="redirectUri">The redirect URI of the authorization request.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="TwitchApiException">Twitch rejected the code or the credentials.</exception>
     public Task<OAuthTokenResponse> ExchangeCodeAsync(string clientId, string clientSecret, string code, Uri redirectUri, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
@@ -134,6 +158,12 @@ public sealed partial class TwitchOAuthClient
         return TokenAsync(form, cancellationToken);
     }
 
+    /// <summary>Exchanges a refresh token for new tokens. Store the refresh token of the response, because it replaces the old one.</summary>
+    /// <param name="clientId">The client ID the token was issued to.</param>
+    /// <param name="refreshToken">The current refresh token.</param>
+    /// <param name="clientSecret">The client secret; null for apps registered as Public.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="TwitchApiException">The refresh token is no longer valid, or the credentials are wrong.</exception>
     public Task<OAuthTokenResponse> RefreshAsync(string clientId, string refreshToken, string? clientSecret = null, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(clientId);
@@ -143,6 +173,10 @@ public sealed partial class TwitchOAuthClient
         return TokenAsync(form, cancellationToken);
     }
 
+    /// <summary>Starts the device code flow, for apps without a browser or a client secret.</summary>
+    /// <param name="clientId">Your application's client ID.</param>
+    /// <param name="scopes">The scopes to request; see <see cref="TwitchScopes"/>.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     public Task<DeviceAuthorization> StartDeviceAuthorizationAsync(string clientId, IEnumerable<string> scopes, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(clientId);
@@ -150,6 +184,14 @@ public sealed partial class TwitchOAuthClient
         return PostAsync("device", new Dictionary<string, string> { ["client_id"] = clientId, ["scopes"] = string.Join(' ', scopes) }, OAuthJsonContext.Default.DeviceAuthorization, cancellationToken);
     }
 
+    /// <summary>Asks once whether the user has authorized the device code. <see cref="WaitForDeviceAuthorizationAsync"/> polls for you.</summary>
+    /// <param name="clientId">Your application's client ID.</param>
+    /// <param name="deviceCode">The device code from <see cref="StartDeviceAuthorizationAsync"/>.</param>
+    /// <param name="scopes">The scopes of the started authorization.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="TwitchApiException">
+    /// The user has not authorized yet (<c>authorization_pending</c>), or the code is invalid or expired.
+    /// </exception>
     public Task<OAuthTokenResponse> ExchangeDeviceCodeAsync(string clientId, string deviceCode, IEnumerable<string> scopes, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(clientId);
@@ -186,6 +228,10 @@ public sealed partial class TwitchOAuthClient
         }
     }
 
+    /// <summary>Asks Twitch whether the token is valid, and for its owner, scopes and remaining lifetime.</summary>
+    /// <param name="accessToken">The user or app access token.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="TwitchApiException">The token is not valid (HTTP 401).</exception>
     public async Task<TokenValidation> ValidateAsync(string accessToken, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(accessToken);
@@ -195,6 +241,11 @@ public sealed partial class TwitchOAuthClient
         return await ReadAsync(response, OAuthJsonContext.Default.TokenValidation, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Revokes an access token, for example when the user signs out.</summary>
+    /// <param name="clientId">The client ID the token was issued to.</param>
+    /// <param name="accessToken">The token to revoke.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <exception cref="TwitchApiException">Twitch does not know the token or the client ID.</exception>
     public async Task RevokeAsync(string clientId, string accessToken, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(clientId);
@@ -279,7 +330,10 @@ public sealed partial class TwitchOAuthClient
             if (json.RootElement.ValueKind == JsonValueKind.Object && json.RootElement.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String)
                 error = KnownOAuthMessage(m.GetString()) ?? error;
         }
-        catch (Exception ex) when (ex is JsonException or InvalidDataException) { /* Keep the status for non-JSON or oversized errors. */ }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException || ex is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            // Keep the status when the error is not JSON, is oversized, breaks off or never arrives.
+        }
         var reason = string.IsNullOrEmpty(error) ? "" : $" ({error})";
         throw new TwitchApiException(response.StatusCode, error, $"Twitch OAuth request failed with HTTP {(int)response.StatusCode}{reason}.");
     }

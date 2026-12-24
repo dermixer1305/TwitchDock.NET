@@ -5,10 +5,12 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Channel information, editors, followed channels and followers.</summary>
 public sealed class ChannelsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>Gets title, category, language and tags of 1 to 100 channels. Works for offline channels too.</summary>
     public Task<HelixPage<ChannelInformation>> GetChannelInformationAsync(IReadOnlyList<string> broadcasterIds, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(broadcasterIds);
@@ -17,6 +19,10 @@ public sealed class ChannelsClient(TwitchHttpClient transport)
             new HelixQuery().AddValues("broadcaster_id", broadcasterIds), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Changes a channel's title, category, language, tags or labels; only properties that are set change. Requires the broadcaster's
+    /// <c>channel:manage:broadcast</c>.
+    /// </summary>
     public Task ModifyChannelInformationAsync(ModifyChannelInformationRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -51,6 +57,7 @@ public sealed class ChannelsClient(TwitchHttpClient transport)
             authorization: new([], requiredUserId: request.BroadcasterId, anyUserScopes: [TwitchScopes.ChannelManageBroadcast, TwitchScopes.UserEditBroadcast]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets the channel's editors. Requires the broadcaster's <c>channel:read:editors</c>.</summary>
     public Task<HelixPage<ChannelEditor>> GetChannelEditorsAsync(string broadcasterId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -59,6 +66,9 @@ public sealed class ChannelsClient(TwitchHttpClient transport)
             authorization: new([TwitchScopes.ChannelReadEditors], requiredUserId: broadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Gets one page of the channels a user follows, or checks whether they follow one channel. Requires the user's <c>user:read:follows</c>.
+    /// </summary>
     public Task<HelixPage<FollowedChannel>> GetFollowedChannelsAsync(GetFollowedChannelsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -81,12 +91,20 @@ public sealed class ChannelsClient(TwitchHttpClient transport)
             authorization: new(request.UserId is null ? [] : [TwitchScopes.ModeratorReadFollowers]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every followed channel, fetching further pages of <see cref="GetFollowedChannelsAsync"/> on demand. An <c>After</c> cursor in the
+    /// request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<FollowedChannel> EnumerateFollowedChannelsAsync(GetFollowedChannelsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         return HelixPagination.EnumerateAsync((cursor, ct) => GetFollowedChannelsAsync(request with { After = cursor ?? request.After }, ct), cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every follower, fetching further pages of <see cref="GetChannelFollowersAsync"/> on demand. An <c>After</c> cursor in the request
+    /// sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<ChannelFollower> EnumerateFollowersAsync(GetChannelFollowersRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

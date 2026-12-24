@@ -3,6 +3,7 @@ using static TwitchDock.EventSub.EventSubCondition;
 
 namespace TwitchDock.EventSub;
 
+/// <summary>Creates a typed subscription for every supported EventSub type and version, including the condition and the required scopes.</summary>
 public static partial class EventSubSubscriptions
 {
     /// <summary>

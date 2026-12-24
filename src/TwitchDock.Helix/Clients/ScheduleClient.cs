@@ -5,10 +5,12 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>The channel's stream schedule.</summary>
 public sealed class ScheduleClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>Gets one page of the channel's scheduled broadcasts.</summary>
     public Task<ChannelStreamScheduleResponse> GetChannelStreamScheduleAsync(GetChannelStreamScheduleRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -27,6 +29,10 @@ public sealed class ScheduleClient(TwitchHttpClient transport)
             authenticated: false, cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every scheduled broadcast, fetching further pages of <see cref="GetChannelStreamScheduleAsync"/> on demand. An <c>After</c> cursor
+    /// in the request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<ScheduleSegment> EnumerateChannelStreamScheduleAsync(GetChannelStreamScheduleRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -39,6 +45,7 @@ public sealed class ScheduleClient(TwitchHttpClient transport)
         }, cancellationToken);
     }
 
+    /// <summary>Schedules or removes a vacation. Requires the broadcaster's <c>channel:manage:schedule</c>.</summary>
     public Task UpdateChannelStreamScheduleAsync(UpdateChannelStreamScheduleRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -53,6 +60,7 @@ public sealed class ScheduleClient(TwitchHttpClient transport)
             authorization: Manage(request.BroadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Adds a single or recurring broadcast to the schedule. Requires the broadcaster's <c>channel:manage:schedule</c>.</summary>
     public Task<ChannelStreamScheduleResponse> CreateChannelStreamScheduleSegmentAsync(string broadcasterId, CreateScheduleSegmentRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -65,6 +73,9 @@ public sealed class ScheduleClient(TwitchHttpClient transport)
             authorization: Manage(broadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Changes or cancels a scheduled broadcast; only properties that are set change. Requires the broadcaster's <c>channel:manage:schedule</c>.
+    /// </summary>
     public Task<ChannelStreamScheduleResponse> UpdateChannelStreamScheduleSegmentAsync(string broadcasterId, string segmentId, UpdateScheduleSegmentRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -78,6 +89,9 @@ public sealed class ScheduleClient(TwitchHttpClient transport)
             authorization: Manage(broadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Removes a broadcast from the schedule; for a recurring one, all its occurrences. Requires the broadcaster's <c>channel:manage:schedule</c>.
+    /// </summary>
     public Task DeleteChannelStreamScheduleSegmentAsync(string broadcasterId, string segmentId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);

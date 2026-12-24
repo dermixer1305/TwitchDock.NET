@@ -7,10 +7,16 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Chat;
 
+/// <summary>Sends and receives chat messages through the Twitch API and EventSub, which Twitch recommends over IRC.</summary>
+/// <param name="helix">The Helix client whose token sends the messages.</param>
 public sealed class TwitchChatClient(HelixClient helix)
 {
     private readonly HelixClient _helix = helix ?? throw new ArgumentNullException(nameof(helix));
 
+    /// <summary>Sends a chat message as the authorized user. Requires <c>user:write:chat</c>; app tokens additionally need the bot grants.</summary>
+    /// <param name="request">The channel, sender and text.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>Whether Twitch sent the message, or why it dropped it: check <see cref="SendChatMessageResult.IsSent"/>.</returns>
     public Task<HelixPage<SendChatMessageResult>> SendAsync(SendChatMessageRequest request, CancellationToken cancellationToken = default)
         => _helix.SendChatMessageAsync(request, cancellationToken);
 

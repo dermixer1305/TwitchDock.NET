@@ -266,7 +266,7 @@ public sealed class ChatSettingsTests
         Assert.Null(pinned.EndsAt);
         Assert.Equal(new DateTimeOffset(2026, 5, 6, 12, 30, 0, TimeSpan.Zero), pinned.StartsAt);
         Assert.Equal("TwitchDev", pinned.PinnedByUserName);
-        var fragments = pinned.Message.Fragments;
+        var fragments = pinned.Message!.Fragments;
         Assert.Equal(new[] { "text", "emote", "cheermote", "mention" }, fragments.Select(f => f.Type));
         Assert.Equal(new[] { "static", "animated" }, fragments[1].Emote!.Format);
         Assert.Equal(100, fragments[2].Cheermote!.Bits);

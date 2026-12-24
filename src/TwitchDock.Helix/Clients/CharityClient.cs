@@ -7,6 +7,7 @@ namespace TwitchDock.Helix.Clients;
 public sealed class CharityClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+    /// <summary>Gets the channel's active charity campaign; the page is empty when there is none.</summary>
     public Task<HelixPage<CharityCampaign>> GetCharityCampaignAsync(string broadcasterId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -14,6 +15,7 @@ public sealed class CharityClient(TwitchHttpClient transport)
             new HelixQuery().AddValue("broadcaster_id", broadcasterId), authorization: new(["channel:read:charity"], requiredUserId: broadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets one page of the donations to the active charity campaign.</summary>
     public Task<HelixPage<CharityDonation>> GetCharityCampaignDonationsAsync(GetCharityDonationsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -23,6 +25,10 @@ public sealed class CharityClient(TwitchHttpClient transport)
             authorization: new(["channel:read:charity"], requiredUserId: request.BroadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every donation, fetching further pages of <see cref="GetCharityCampaignDonationsAsync"/> on demand. An <c>After</c> cursor in the
+    /// request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<CharityDonation> EnumerateDonationsAsync(GetCharityDonationsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

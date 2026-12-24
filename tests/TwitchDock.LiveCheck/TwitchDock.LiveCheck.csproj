@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checks the SDK against the real Twitch with your own channel. See docs/live-verification.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/TwitchDock.Authentication/TwitchDock.Authentication.csproj" />
+    <ProjectReference Include="../../src/TwitchDock.EventSub/TwitchDock.EventSub.csproj" />
+    <ProjectReference Include="../../src/TwitchDock.Chat/TwitchDock.Chat.csproj" />
+  </ItemGroup>
+</Project>

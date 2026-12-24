@@ -27,10 +27,10 @@ Sources: [register an app](https://dev.twitch.tv/docs/authentication/register-ap
 ```sh
 dotnet new console -n MyTwitchBot
 cd MyTwitchBot
-dotnet add package TwitchDock.DependencyInjection --prerelease
+dotnet add package TwitchDock.DependencyInjection
 ```
 
-`--prerelease` is needed while 1.0.0 is a release candidate. The package brings in all TwitchDock modules; [which package do I need?](../README.md#which-package-do-i-need) explains how to pick single ones later.
+The package brings in all TwitchDock modules; [which package do I need?](../README.md#which-package-do-i-need) explains how to pick single ones later.
 
 ## 4. Your first chat bot
 
@@ -201,7 +201,7 @@ Tools that only read public data (user profiles, live streams, clips) can use an
 ```sh
 dotnet new console -n MyTwitchApi
 cd MyTwitchApi
-dotnet add package TwitchDock.DependencyInjection --prerelease
+dotnet add package TwitchDock.DependencyInjection
 ```
 
 `Program.cs`:
@@ -396,7 +396,7 @@ The complete [chat bot sample](../samples/TwitchDock.ChatBot/Program.cs) also re
 | Symptom | Check |
 | --- | --- |
 | `Invalid client name` during registration | Choose a unique app name; do not copy another app's name. |
-| `dotnet add package` finds no version | Add `--prerelease`, or use `--version 1.0.0-rc.7`. |
+| `dotnet add package` finds no version | Check that nuget.org is a package source: `dotnet nuget list source`. |
 | Empty client ID | Put the client ID into `Program.cs` (bot), or set the variable in the same terminal that runs `dotnet run` (API example). |
 | `401` or invalid token | Check the client ID and secret, or sign in again. App tokens and user tokens serve different operations. |
 | `TwitchAuthorizationException` | The token lacks a scope. Add it to `scopes`, restart and approve the new permission. |

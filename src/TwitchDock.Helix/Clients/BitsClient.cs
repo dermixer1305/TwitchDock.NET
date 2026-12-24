@@ -5,11 +5,13 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Bits: the leaderboard, Cheermotes, extension transactions and custom Power-ups.</summary>
 public sealed class BitsClient(TwitchHttpClient transport)
 {
     private const string CustomPowerUpsPath = "bits/custom_power_ups";
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>Gets the Bits leaderboard of the authenticated broadcaster. Requires <c>bits:read</c>.</summary>
     public Task<BitsLeaderboardResponse> GetBitsLeaderboardAsync(GetBitsLeaderboardRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();
@@ -23,6 +25,7 @@ public sealed class BitsClient(TwitchHttpClient transport)
             authorization: new([TwitchScopes.BitsRead]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets the global Cheermotes, plus the channel's own ones when <paramref name="broadcasterId"/> is set.</summary>
     public Task<HelixPage<Cheermote>> GetCheermotesAsync(string? broadcasterId = null, CancellationToken cancellationToken = default)
     {
         if (broadcasterId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -96,6 +99,10 @@ public sealed class BitsClient(TwitchHttpClient transport)
             authorization: new([], allowAppToken: true, allowUserToken: false), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every transaction, fetching further pages of <see cref="GetExtensionTransactionsAsync"/> on demand. An <c>After</c> cursor in the
+    /// request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<ExtensionTransaction> EnumerateExtensionTransactionsAsync(GetExtensionTransactionsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

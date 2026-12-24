@@ -2,7 +2,32 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/); see [releases](docs/releases.md#versioning).
 
-## Unreleased
+## 1.0.0 (2026-12-24)
+
+The first stable version ([release notes](docs/release-notes/1.0.0.md)). The complete SDK was reviewed and tested against a local Twitch that follows the official reference; the defects found are fixed below. From now on the public API follows semantic versioning.
+
+**Source changes since rc.9:** Twitch documents these values as null in some cases, so they are nullable now. Migration: check for null, for example `team.CreatedAt?.Year` or `pin.Message?.Text`.
+
+- `ChannelTeam` and `TwitchTeam`: `CreatedAt` and `UpdatedAt` are `DateTimeOffset?`, `ThumbnailUrl` is `string?`. A null date made the whole response fail before.
+- `PinnedChatMessage.Message` is `PinnedChatMessageContent?`.
+- `ChannelChatNotificationEvent.ChatterUserId`, `ChatterUserName` and `ChatterUserLogin` are `string?`; they are null when the chatter is anonymous, for example for an anonymous gift.
+- `EventSubSubscriptions.DropEntitlementGrantV1` allows only the webhook transport, as Twitch documents. With a conduit, the SDK now refuses it before Twitch does.
+
+**Added:**
+
+- An English XML summary on every public type and member, shown by editors on hover. The build fails when one is missing.
+- `ChatNotificationPayItForward.RecipientUserId`, `RecipientUserName` and `RecipientUserLogin`.
+- An acceptance suite, a [live check](docs/live-verification.md#check-it-with-your-own-channel) for your own channel and `tools/Test-Release.ps1` in the repository ([testing](docs/testing.md)).
+
+**Fixed:**
+
+- `HttpClient.Timeout` also covers the body of Helix responses. A connection that stalled in the middle of a response blocked the caller forever when no cancellation token was passed.
+- The `Authorization` header is hidden in the trace logs of `IHttpClientFactory` for clients registered with `AddTwitchDock`.
+- `TwitchApiException` keeps the HTTP status when the error response breaks off.
+- A connection that breaks during the hourly token validation is retried instead of stopping the host.
+- `FileTokenStore` flushes the new file to disk before it replaces the old one, so a power failure cannot leave an empty login.
+
+## 1.0.0-rc.9 (2026-12-24)
 
 Follows Twitch's corrected Extensions reference of 2026-12-23 ([Twitch changelog](https://dev.twitch.tv/docs/change-log/)). All twelve Extensions endpoints were reviewed; no public members were added or removed.
 

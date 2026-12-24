@@ -9,6 +9,53 @@ namespace TwitchDock.Tests;
 
 public sealed class HttpTransportTests
 {
+    [Theory]
+    [InlineData(HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.NotFound)]
+    public async Task StalledResponseBodiesEndWithTheClientTimeout(HttpStatusCode status)
+    {
+        using var http = new HttpClient(new TestHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(status) { Content = new StalledContent() })))
+        {
+            Timeout = TimeSpan.FromMilliseconds(200),
+        };
+        // ResponseHeadersRead ends HttpClient.Timeout at the headers; the body read must still be bounded.
+        var typed = Create(http).SendAsync(HttpMethod.Get, "users", HelixJsonContext.Default.HelixPageTwitchUser).WaitAsync(TimeSpan.FromSeconds(10));
+        var text = Create(http).SendTextAsync(HttpMethod.Get, "schedule/icalendar").WaitAsync(TimeSpan.FromSeconds(10));
+        if (status == HttpStatusCode.OK)
+        {
+            Assert.IsType<TimeoutException>((await Assert.ThrowsAsync<TaskCanceledException>(() => typed)).InnerException);
+            Assert.IsType<TimeoutException>((await Assert.ThrowsAsync<TaskCanceledException>(() => text)).InnerException);
+        }
+        else
+        {
+            // The status is already known and says more than the timeout.
+            Assert.Equal(status, (await Assert.ThrowsAsync<TwitchApiException>(() => typed)).StatusCode);
+            Assert.Equal(status, (await Assert.ThrowsAsync<TwitchApiException>(() => text)).StatusCode);
+        }
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.NotFound)]
+    public async Task CallerCancellationInterruptsAStalledBody(HttpStatusCode status)
+    {
+        using var http = new HttpClient(new TestHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(status) { Content = new StalledContent() })));
+        using var stop = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+        var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Create(http).SendAsync(HttpMethod.Get, "users",
+            HelixJsonContext.Default.HelixPageTwitchUser, cancellationToken: stop.Token).WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.IsNotType<TimeoutException>(error.InnerException);
+    }
+
+    [Fact]
+    public async Task AnErrorBodyThatBreaksOffKeepsTheStatus()
+    {
+        using var http = new HttpClient(new TestHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden) { Content = new ResetContent() })));
+        var error = await Assert.ThrowsAsync<TwitchApiException>(() => Create(http).SendAsync(HttpMethod.Get, "users"));
+        Assert.Equal(HttpStatusCode.Forbidden, error.StatusCode);
+        var oauth = await Assert.ThrowsAsync<TwitchApiException>(() => new TwitchDock.Authentication.TwitchOAuthClient(http).ValidateAsync("token"));
+        Assert.Equal(HttpStatusCode.Forbidden, oauth.StatusCode);
+    }
+
     [Fact]
     public async Task ConcurrentRateLimitResponsesCanExtendAnExistingWait()
     {

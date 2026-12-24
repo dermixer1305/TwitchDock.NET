@@ -1696,6 +1696,9 @@ sealed class TwitchDock.EventSub.Events.ChatNotificationPayItForward
     GifterUserId: System.String { get; init; }
     GifterUserLogin: System.String { get; init; }
     GifterUserName: System.String { get; init; }
+    RecipientUserId: System.String { get; init; }
+    RecipientUserLogin: System.String { get; init; }
+    RecipientUserName: System.String { get; init; }
 sealed class TwitchDock.EventSub.Events.ChatNotificationPrimePaidUpgrade
     .ctor()
     SubTier: System.String { get; init; }

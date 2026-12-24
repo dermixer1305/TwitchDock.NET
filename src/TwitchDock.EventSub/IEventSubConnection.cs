@@ -4,12 +4,16 @@ using System.Text.Json;
 
 namespace TwitchDock.EventSub;
 
+/// <summary>One EventSub WebSocket connection. Implement it to replace the network in tests.</summary>
 public interface IEventSubConnection : IAsyncDisposable
 {
+    /// <summary>Opens the connection.</summary>
     Task ConnectAsync(Uri uri, CancellationToken cancellationToken);
+    /// <summary>Waits for the next message. Throws when the connection is closed or a message is malformed.</summary>
     Task<EventSubMessage> ReceiveAsync(CancellationToken cancellationToken);
 }
 
+/// <summary>The default connection, based on <see cref="ClientWebSocket"/>.</summary>
 public sealed class ClientWebSocketConnection : IEventSubConnection
 {
     private readonly ClientWebSocket _socket = new();
@@ -22,6 +26,9 @@ public sealed class ClientWebSocketConnection : IEventSubConnection
         return _socket.ConnectAsync(uri, cancellationToken);
     }
 
+    /// <summary>Waits for the next message, at most 1 MiB.</summary>
+    /// <exception cref="WebSocketException">The connection was closed or lost.</exception>
+    /// <exception cref="JsonException">The message is too large, not text or not an EventSub message.</exception>
     public async Task<EventSubMessage> ReceiveAsync(CancellationToken cancellationToken)
     {
         using var buffer = new MemoryStream();
@@ -37,6 +44,7 @@ public sealed class ClientWebSocketConnection : IEventSubConnection
         }
     }
 
+    /// <summary>Closes the connection without a closing handshake.</summary>
     public ValueTask DisposeAsync() { _socket.Dispose(); return ValueTask.CompletedTask; }
 
     /// <summary>

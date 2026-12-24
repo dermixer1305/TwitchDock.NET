@@ -2,6 +2,15 @@
 
 The [project plan](project-plan.md) targets a complete, stable SDK. The current state is documented in [progress](progress.md).
 
+## Done: 1.0.0
+
+- Acceptance suite that uses the whole SDK against a local Twitch, a live check for your own channel, `tools/Test-Release.ps1`, and an English XML summary on every public member.
+- Defects found by them are fixed; see the [changelog](../CHANGELOG.md).
+
+## Done: 1.0.0-rc.8 and rc.9
+
+- Twitch's changes of December 2026: custom Power-up management, free-trial subscriptions, corrected Extensions reference. Authorization code flow with PKCE.
+
 ## Done: 1.0.0-rc.7
 
 - SDK aligned with the rebuilt Twitch reference (snapshot 2026-11-25): 38 changed Helix sections reviewed, the two removed Tags endpoints left the inventory, `whispers:read` is obsolete. Ad schedule times, schedule segment end times and video publish times are now typed and nullable.
@@ -39,16 +48,9 @@ The [project plan](project-plan.md) targets a complete, stable SDK. The current 
 - Selected real-credential API/authentication/chat checks ([report](live-verification.md)), bilingual beginner tutorials and interactive chat login.
 - Public [GitHub repository](https://github.com/dermixer1305/TwitchDock.NET), package repository metadata and private vulnerability reporting.
 
-## Remaining before 1.0.0
-
-These steps need the maintainer's accounts; the checklist with details is in [releases](releases.md#rc-to-100-checklist).
-
-1. **Live verification** with real Twitch credentials across the main flows (OAuth grants, Helix reads and writes, EventSub WebSocket and webhooks, conduits, IRC). Fix and test every difference from the documentation; record intended API changes in the changelog.
-2. **Feedback**: distribute the GitHub release candidate, keep CI green and resolve issues reported by early users.
-3. **NuGet publication**: check `TwitchDock.*` package ID availability and ownership, configure publishing separately, collect feedback, then release 1.0.0. A GitHub release does not publish to nuget.org.
-
 ## After 1.0.0
 
+- **Live verification**: the open points in [releases](releases.md#live-verification-status) need the maintainer's accounts. Every difference from Twitch's documentation is fixed in a patch release with a regression test.
 - **Maintenance through API drift**: the daily `api-drift` workflow compares the inventory with the live documentation. A changed endpoint is reset to needs-review, a new one is added as inventoried, a removed one stops the importer for manual review; any drift fails the job and shows the diff. Each change is implemented, tested, documented and marked complete with evidence before the next release.
 - **Twitch deprecations** become `[Obsolete]` members in a minor release and are removed only in a major release (see [versioning](releases.md#versioning)).
 - **Dependencies** are updated through Dependabot pull requests for NuGet packages and GitHub Actions.

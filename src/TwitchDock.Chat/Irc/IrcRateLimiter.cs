@@ -5,6 +5,7 @@ public sealed record IrcRateLimit
 {
     private static readonly TimeSpan MaxWindow = TimeSpan.FromDays(1);
 
+    /// <summary>Creates a limit of <paramref name="permitLimit"/> operations per <paramref name="window"/>.</summary>
     /// <param name="permitLimit">Operations allowed per window, at least 1.</param>
     /// <param name="window">The window length, greater than zero and at most one day.</param>
     public IrcRateLimit(int permitLimit, TimeSpan window)
@@ -45,6 +46,7 @@ public sealed class IrcSlidingWindowRateLimiter
     private readonly object _sync = new();
     private readonly TimeProvider _time;
 
+    /// <summary>Creates a limiter with all permits available.</summary>
     /// <param name="limit">The limit to enforce.</param>
     /// <param name="timeProvider">The clock; defaults to <see cref="TimeProvider.System"/>.</param>
     public IrcSlidingWindowRateLimiter(IrcRateLimit limit, TimeProvider? timeProvider = null)

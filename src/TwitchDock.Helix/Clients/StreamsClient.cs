@@ -5,10 +5,12 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Live streams, stream markers and the stream key.</summary>
 public sealed class StreamsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>Gets the channel's stream key, which is a secret. Requires the broadcaster's <c>channel:read:stream_key</c>.</summary>
     public Task<HelixPage<StreamKeyResult>> GetStreamKeyAsync(string broadcasterId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -17,6 +19,7 @@ public sealed class StreamsClient(TwitchHttpClient transport)
             authorization: new([TwitchScopes.ChannelReadStreamKey], requiredUserId: broadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets one page of live streams, most viewers first. Channels that are offline are left out.</summary>
     public Task<HelixPage<TwitchStream>> GetStreamsAsync(GetStreamsRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();
@@ -27,6 +30,10 @@ public sealed class StreamsClient(TwitchHttpClient transport)
         return _transport.SendAsync(HttpMethod.Get, "streams", HelixJsonContext.Default.HelixPageTwitchStream, query, cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every live stream, fetching further pages of <see cref="GetStreamsAsync"/> on demand. An <c>After</c> cursor in the request sets
+    /// the starting page.
+    /// </summary>
     public IAsyncEnumerable<TwitchStream> EnumerateStreamsAsync(GetStreamsRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();
@@ -39,6 +46,7 @@ public sealed class StreamsClient(TwitchHttpClient transport)
         return HelixPagination.EnumerateAsync((cursor, ct) => GetStreamsAsync(snapshot with { After = cursor ?? snapshot.After }, ct), cancellationToken);
     }
 
+    /// <summary>Gets one page of the live streams a user follows. Requires the user's <c>user:read:follows</c>.</summary>
     public Task<HelixPage<TwitchStream>> GetFollowedStreamsAsync(GetFollowedStreamsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -48,12 +56,20 @@ public sealed class StreamsClient(TwitchHttpClient transport)
             authorization: new([TwitchScopes.UserReadFollows], requiredUserId: request.UserId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every live stream, fetching further pages of <see cref="GetFollowedStreamsAsync"/> on demand. An <c>After</c> cursor in the request
+    /// sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<TwitchStream> EnumerateFollowedStreamsAsync(GetFollowedStreamsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         return HelixPagination.EnumerateAsync((cursor, ct) => GetFollowedStreamsAsync(request with { After = cursor ?? request.After }, ct), cancellationToken);
     }
 
+    /// <summary>
+    /// Marks the current moment of a live stream for later editing. Requires <c>channel:manage:broadcast</c> of the broadcaster or one of their
+    /// editors.
+    /// </summary>
     public Task<HelixPage<CreatedStreamMarker>> CreateStreamMarkerAsync(CreateStreamMarkerRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -65,6 +81,10 @@ public sealed class StreamsClient(TwitchHttpClient transport)
             authorization: new([], anyUserScopes: [TwitchScopes.ChannelManageBroadcast, TwitchScopes.UserEditBroadcast]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Gets one page of the markers of a user's latest video or of one video. Requires <c>user:read:broadcast</c> or <c>channel:manage:broadcast</c>
+    /// of the broadcaster or one of their editors.
+    /// </summary>
     public Task<HelixPage<StreamMarkerGroup>> GetStreamMarkersAsync(GetStreamMarkersRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

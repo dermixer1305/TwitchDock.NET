@@ -2,6 +2,7 @@ using TwitchDock.Core;
 
 namespace TwitchDock.Authentication;
 
+/// <summary>Validates a user token at startup and every hour, as Twitch requires of apps that keep users signed in.</summary>
 public static class TokenValidationLoop
 {
     /// <summary>Validates immediately and hourly, including when idle. Any failure ends the loop and must be handled by the host.</summary>

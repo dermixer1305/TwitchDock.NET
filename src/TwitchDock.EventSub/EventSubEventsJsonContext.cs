@@ -4,6 +4,7 @@ using TwitchDock.EventSub.Events;
 namespace TwitchDock.EventSub;
 
 // Each group keeps its own region so parallel additions merge without conflicts.
+/// <summary>Source-generated JSON metadata of all EventSub event models, for reflection-free and AOT-safe serialization.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(StreamOnlineEvent))]
 [JsonSerializable(typeof(StreamOfflineEvent))]

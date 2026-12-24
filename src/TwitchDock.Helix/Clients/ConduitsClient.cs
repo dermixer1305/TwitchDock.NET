@@ -10,10 +10,12 @@ public sealed class ConduitsClient(TwitchHttpClient transport)
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
     private static readonly TwitchAuthorizationRequirement AppOnly = new([], allowAppToken: true, allowUserToken: false);
 
+    /// <summary>Gets the app's conduits.</summary>
     public Task<HelixPage<Conduit>> GetConduitsAsync(CancellationToken cancellationToken = default)
         => _transport.SendAsync(HttpMethod.Get, "eventsub/conduits", HelixJsonContext.Default.HelixPageConduit,
             authorization: AppOnly, cancellationToken: cancellationToken);
 
+    /// <summary>Creates a conduit with the given number of shards.</summary>
     public Task<HelixPage<Conduit>> CreateConduitAsync(CreateConduitRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -34,6 +36,7 @@ public sealed class ConduitsClient(TwitchHttpClient transport)
             authorization: AppOnly, cancellationToken: cancellationToken);
     }
 
+    /// <summary>Deletes a conduit. Its EventSub subscriptions become disabled, which may take a while.</summary>
     public Task DeleteConduitAsync(string id, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
@@ -41,6 +44,7 @@ public sealed class ConduitsClient(TwitchHttpClient transport)
             authorization: AppOnly, cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets one page of the conduit's shards that have a transport, optionally only those with a certain status.</summary>
     public Task<HelixPage<ConduitShard>> GetConduitShardsAsync(GetConduitShardsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -50,6 +54,10 @@ public sealed class ConduitsClient(TwitchHttpClient transport)
             authorization: AppOnly, cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every shard, fetching further pages of <see cref="GetConduitShardsAsync"/> on demand. An <c>After</c> cursor in the request sets
+    /// the starting page.
+    /// </summary>
     public IAsyncEnumerable<ConduitShard> EnumerateConduitShardsAsync(GetConduitShardsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

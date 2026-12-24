@@ -5,10 +5,15 @@ using System.Text.Json;
 
 namespace TwitchDock.EventSub;
 
+/// <summary>Checks the HMAC-SHA256 signature and the age of webhook deliveries.</summary>
 public sealed class EventSubWebhookVerifier
 {
     private readonly byte[] _secret;
     private readonly TimeProvider _time;
+    /// <summary>Creates a verifier for one webhook secret.</summary>
+    /// <param name="secret">The secret the subscriptions were created with: 10 to 100 ASCII characters.</param>
+    /// <param name="timeProvider">The clock for the message age; defaults to the system clock.</param>
+    /// <exception cref="ArgumentException">The secret is too short, too long or not ASCII.</exception>
     public EventSubWebhookVerifier(string secret, TimeProvider? timeProvider = null)
     {
         if (secret is not { Length: >= 10 and <= 100 } || secret.Any(c => c > 127)) throw new ArgumentException("Secret must contain 10 to 100 ASCII characters.", nameof(secret));

@@ -20,6 +20,7 @@ public sealed class FileTokenStore
     private const int MaxFileBytes = 64 * 1024;
     private readonly TimeProvider _time;
 
+    /// <summary>Creates a store for one token file. Nothing is read or written until <see cref="LoadAsync"/> or <see cref="SaveAsync"/> is called.</summary>
     /// <param name="path">The token file. Its directory is created on the first save.</param>
     /// <param name="timeProvider">The clock used to record when a token was saved; <see cref="TimeProvider.System"/> by default.</param>
     public FileTokenStore(string path, TimeProvider? timeProvider = null)
@@ -102,6 +103,8 @@ public sealed class FileTokenStore
             {
                 await file.WriteAsync(content, cancellationToken).ConfigureAwait(false);
                 await file.FlushAsync(cancellationToken).ConfigureAwait(false);
+                // The rename must never become durable before the content does, or a power loss would leave an empty token file.
+                file.Flush(flushToDisk: true);
             }
             File.Move(temporary, Path, overwrite: true);
         }
@@ -117,6 +120,7 @@ public sealed class FileTokenStore
         if (File.Exists(Path)) File.Delete(Path);
     }
 
+    /// <summary>Returns the file path, never the stored tokens.</summary>
     public override string ToString() => $"FileTokenStore [{Path}]";
 }
 

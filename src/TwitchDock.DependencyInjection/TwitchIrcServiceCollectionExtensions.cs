@@ -5,6 +5,7 @@ using TwitchDock.Core;
 
 namespace TwitchDock.DependencyInjection;
 
+/// <summary>Registers the Twitch IRC client with dependency injection.</summary>
 public static class TwitchIrcServiceCollectionExtensions
 {
     /// <summary>

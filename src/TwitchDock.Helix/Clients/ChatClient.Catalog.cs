@@ -24,12 +24,17 @@ public sealed partial class ChatClient
             authorization: new([TwitchScopes.ModeratorReadChatters], allowAppToken: true, requiredUserId: request.ModeratorId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every chatter, fetching further pages of <see cref="GetChattersAsync"/> on demand. An <c>After</c> cursor in the request sets the
+    /// starting page.
+    /// </summary>
     public IAsyncEnumerable<Chatter> EnumerateChattersAsync(GetChattersRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         return HelixPagination.EnumerateAsync((cursor, ct) => GetChattersAsync(request with { After = cursor ?? request.After }, ct), cancellationToken);
     }
 
+    /// <summary>Gets the channel's own emotes: subscriber, Bits tier and follower emotes.</summary>
     public Task<ChatEmotesResponse<ChannelEmote>> GetChannelEmotesAsync(string broadcasterId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -37,6 +42,7 @@ public sealed partial class ChatClient
             new HelixQuery().AddValue("broadcaster_id", broadcasterId), authorization: CatalogAnyToken, cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets the emotes everyone can use in every channel.</summary>
     public Task<ChatEmotesResponse<GlobalEmote>> GetGlobalEmotesAsync(CancellationToken cancellationToken = default)
         => _transport.SendAsync(HttpMethod.Get, "chat/emotes/global", HelixJsonContext.Default.ChatEmotesResponseGlobalEmote,
             authorization: CatalogAnyToken, cancellationToken: cancellationToken);
@@ -81,6 +87,7 @@ public sealed partial class ChatClient
             new HelixQuery().AddValue("broadcaster_id", broadcasterId), authorization: CatalogAnyToken, cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets the chat badges that exist in every channel.</summary>
     public Task<HelixPage<ChatBadgeSet>> GetGlobalChatBadgesAsync(CancellationToken cancellationToken = default)
         => _transport.SendAsync(HttpMethod.Get, "chat/badges/global", HelixJsonContext.Default.HelixPageChatBadgeSet,
             authorization: CatalogAnyToken, cancellationToken: cancellationToken);

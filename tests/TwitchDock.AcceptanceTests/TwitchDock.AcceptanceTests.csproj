@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The release acceptance suite. It drives the public API end to end over real local sockets (HTTP, WebSocket, webhook and IRC servers)
+    and needs neither Twitch credentials nor internet access. See docs/testing.md.
+  -->
+  <PropertyGroup><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/TwitchDock.DependencyInjection/TwitchDock.DependencyInjection.csproj" />
+    <ProjectReference Include="../TwitchDock.LiveCheck/TwitchDock.LiveCheck.csproj" />
+    <!-- Started as a separate process, never referenced. -->
+    <ProjectReference Include="../../samples/TwitchDock.WebhookHost/TwitchDock.WebhookHost.csproj" ReferenceOutputAssembly="false" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <None Include="../../docs/api/coverage.json" Link="Fixtures/coverage.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../TwitchDock.Tests/Fixtures/eventsub-*.json" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- JsonPropertyInfo exposes nullability from .NET 9 on, and the models are the same for every framework. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <Compile Remove="DocumentedEventSubTests.cs" />
+  </ItemGroup>
+</Project>

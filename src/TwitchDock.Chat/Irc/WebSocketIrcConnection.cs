@@ -16,6 +16,7 @@ public sealed class WebSocketIrcConnection : IIrcConnection
     private readonly byte[] _chunk = new byte[8192];
     private bool _closed;
 
+    /// <summary>Creates a connection that is not open yet; <see cref="ConnectAsync"/> opens it.</summary>
     /// <param name="maxLineBytes">The largest accepted line in bytes, at least 512.</param>
     public WebSocketIrcConnection(int maxLineBytes = DefaultMaxLineBytes) => _decoder = new IrcLineDecoder(maxLineBytes);
 

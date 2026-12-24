@@ -42,7 +42,7 @@ A transport the type does not support throws `ArgumentException` before any requ
 | WebSocket | User token | Token kind, `RequiredScopes`, `AnyOfScopes`, token user = `AuthorizingUserId` (when the metadata is known) | Everything else, such as moderator status |
 | Webhook, conduit | App token | Token kind (user tokens are rejected) | That the authorizing user granted the scopes to your client ID, ownership of organizations, extensions and conduits |
 
-Failed preflight checks throw `TwitchAuthorizationException` with `MissingScopes` or `RequiredAnyOfScopes`; see [authentication](authentication.md#scope-preflight-and-twitchauthorizationexception). WebSocket subscriptions always need a user token, also for types without scope requirements such as `stream.online`. `user.authorization.grant`, `user.authorization.revoke`, `drop.entitlement.grant`, `extension.bits_transaction.create` and `conduit.shard.disabled` are limited to webhooks and conduits.
+Failed preflight checks throw `TwitchAuthorizationException` with `MissingScopes` or `RequiredAnyOfScopes`; see [authentication](authentication.md#scope-preflight-and-twitchauthorizationexception). WebSocket subscriptions always need a user token, also for types without scope requirements such as `stream.online`. `user.authorization.grant`, `user.authorization.revoke`, `extension.bits_transaction.create` and `conduit.shard.disabled` are limited to webhooks and conduits, `drop.entitlement.grant` to webhooks.
 
 ## Reading events
 

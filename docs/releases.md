@@ -1,6 +1,6 @@
 # Releases and maintenance
 
-Current version: **1.0.0-rc.7**, set in `Directory.Build.props`. Repository: [TwitchDock.NET](https://github.com/dermixer1305/TwitchDock.NET). Every GitHub release carries the six NuGet packages, a zip bundle of them and SHA-256 checksums for use as a local feed. The same packages are published to [nuget.org](https://www.nuget.org/profiles/DerMixer1305) after maintainer approval ([setup](#nugetorg-publication)) and to GitHub Packages.
+Current version: **1.0.0**, set in `Directory.Build.props`. Repository: [TwitchDock.NET](https://github.com/dermixer1305/TwitchDock.NET). Every GitHub release carries the six NuGet packages, a zip bundle of them and SHA-256 checksums for use as a local feed. The same packages are published to [nuget.org](https://www.nuget.org/profiles/DerMixer1305) after maintainer approval ([setup](#nugetorg-publication)) and to GitHub Packages.
 
 ## Versioning
 
@@ -12,7 +12,7 @@ All six packages share one version and follow Semantic Versioning:
 | New endpoints, events or compatible features | Minor |
 | Compatible bug fixes | Patch |
 
-Prereleases use `-rc.N` or `-preview.N`. The public API can still change before 1.0.0; document changes and migration guidance in the changelog. Earlier unpublished builds used `TwitchSdk.*`; this release uses `TwitchDock.*` and `AddTwitchDock`.
+Prereleases use `-rc.N` or `-preview.N`. The public API is stable from 1.0.0 on. Beta APIs of Twitch (Guest Star, custom Power-up management) follow Twitch and may change in a minor release; the changelog documents this with migration guidance. When Twitch turns out to send something else than it documents, correcting the affected member is a bug fix. Earlier unpublished builds used `TwitchSdk.*`; this release uses `TwitchDock.*` and `AddTwitchDock`.
 
 Twitch deprecations are marked `[Obsolete]` in a minor release and removed only in a major release. Public API changes require a reviewed [snapshot update](testing.md#public-api-snapshots).
 
@@ -20,7 +20,7 @@ Twitch deprecations are marked `[Obsolete]` in a minor release and removed only 
 
 Every push to `main` that changes `src/**` or `Directory.Build.props` (normally a merged pull request) starts the [release workflow](../.github/workflows/release.yml). No version input is needed:
 
-- If the version in `Directory.Build.props` has no `v<version>` tag yet, that version is released. Raise it there to start a new minor, major or `1.0.0`.
+- If the version in `Directory.Build.props` has no `v<version>` tag yet, that version is released. Raise it there to start a new minor or major version.
 - Otherwise the workflow raises the last number above the highest existing tag: `1.0.0-rc.6` becomes `1.0.0-rc.7`, `1.0.0` becomes `1.0.1`. `Directory.Build.props` is not changed, so it holds the base version, not always the latest release.
 - If `docs/release-notes/<version>.md` exists, it becomes the release text. Otherwise GitHub generates the notes from the merged pull requests.
 
@@ -28,39 +28,37 @@ The workflow runs the full CI first, then packs with the computed version, creat
 
 ## GitHub release procedure
 
-Use this procedure for a version with hand-written notes, for example `1.0.0`.
+Use this procedure for a version with hand-written notes, for example a new minor or major version. Merging the version change into `main` replaces steps 4 and 5.
 
 1. Update the version and dated changelog. Add **English and German** notes at `docs/release-notes/<version>.md`.
-2. Build, test and validate coverage. Test packed dependencies and inspect the resulting package metadata and contents as described in [testing](testing.md).
+2. Run `tools/Test-Release.ps1`, which builds, tests, validates coverage and tries out the packed packages. Inspect the resulting package metadata and contents as described in [testing](testing.md).
 3. Push the reviewed commit to GitHub and confirm the branch's CI is green.
 4. Create an annotated version tag on that commit and push it:
 
    ```sh
-   git tag -a v1.0.0-rc.7 -m "TwitchDock.NET 1.0.0-rc.7"
-   git push origin v1.0.0-rc.7
+   git tag -a v1.1.0 -m "TwitchDock.NET 1.1.0"
+   git push origin v1.1.0
    ```
 
-5. The [release workflow](../.github/workflows/release.yml) runs the full reusable CI workflow: Windows/Linux tests on both frameworks, coverage gate, Twitch CLI integration tests, package smoke tests and native AOT. Only after all required jobs succeed does it check the tag/version match, pack the SDK, bundle the six packages into `TwitchDock.NET-<version>-packages.zip`, generate SHA-256 checksums and create the GitHub release. The `github-packages` job then pushes the same packages to [GitHub Packages](#github-packages). If nuget.org publication is enabled, the `nuget` job waits for approval and pushes them to nuget.org.
-6. Verify that the release is marked **prerelease**, contains all six `.nupkg` assets, the zip bundle and `SHA256SUMS.txt`, and has working tutorial links. Install the release packages into a clean consumer project.
+5. The [release workflow](../.github/workflows/release.yml) runs the full reusable CI workflow: Windows/Linux unit and acceptance tests on both frameworks, coverage gate, Twitch CLI integration tests, package smoke tests and native AOT. Only after all required jobs succeed does it check the tag/version match, pack the SDK, bundle the six packages into `TwitchDock.NET-<version>-packages.zip`, generate SHA-256 checksums and create the GitHub release. The `github-packages` job then pushes the same packages to [GitHub Packages](#github-packages). If nuget.org publication is enabled, the `nuget` job waits for approval and pushes them to nuget.org.
+6. Verify that the release is marked **latest** (a version with a suffix: **prerelease**), contains all six `.nupkg` assets, the zip bundle and `SHA256SUMS.txt`, and has working tutorial links. Install the release packages into a clean consumer project.
 
 The workflow uses GitHub's per-run token with `contents: write` only in the GitHub release job. It stores no NuGet secret; the optional nuget.org job obtains a short-lived key through trusted publishing. The GitHub release contains the version-specific bilingual notes, not the complete historical changelog.
 
-Do not replace an already published version with different packages. Fix the problem and publish the next release candidate.
+Do not replace an already published version with different packages. Fix the problem and publish the next version.
 
-## RC to 1.0.0 checklist
+## Live verification status
 
-- [x] Selected real-credential live checks: app token acquisition/validation/revocation, Helix reads, user device authorization, EventSub chat subscription/reception and Helix chat send. [Exact evidence and limits](live-verification.md).
-- [x] Public repository, English/German onboarding, repository URLs in package metadata and private vulnerability reporting.
-- [x] Live verification of IRC, recovery of EventSub and IRC after a network outage, refresh-token rotation across restarts and public webhook delivery ([details](live-verification.md)).
-- [ ] Remaining live verification: authorization code, implicit flow, complete OpenID Connect, refresh after HTTP 401 in a running session, extended hourly validation, webhook retries, conduits, Twitch-initiated session migration and revocation.
-- [ ] Live reads/writes across the remaining Helix groups, including account-restricted APIs where applicable. Channel Points/Bits, Extensions and Drops require suitable accounts or organizations. Fix discrepancies and add regression coverage.
-- [ ] Run the actual interactive ChatBot sample through its complete onboarding and reply flow; the earlier live chat test used a local harness.
-- [ ] Collect release-candidate feedback and resolve issues.
-- [x] Refresh the API inventory, resolve drift, pass `tools/Test-ApiCoverage.ps1 -RequireComplete`, and regenerate the coverage report (2026-10-11: no drift, 149/149 Helix and 83/83 EventSub complete). Repeat right before 1.0.0.
-- [x] Review the security checklist in [SECURITY.md](../SECURITY.md) against the code (2026-10-12: all claims verified; the OAuth `error` field filter added; `FileTokenStore`, logging and release integrity documented). Do not claim an independent security audit without one.
-- [x] Publish the packages on nuget.org through trusted publishing ([setup](#nugetorg-publication)).
-- [x] Reserve the `TwitchDock.*` ID prefix on nuget.org (packages show as verified).
-- [ ] Set `1.0.0`, date the changelog and publish using the same verified release procedure.
+The open points are tested automatically against local servers that follow Twitch's documentation ([testing](testing.md)), but have not been seen working against the real service.
+
+- [x] App token acquisition, validation and revocation, Helix reads, device login, EventSub chat, chat send, IRC, recovery after a network outage, refresh-token rotation across restarts, webhook delivery ([evidence and limits](live-verification.md)).
+- [x] [Live check](live-verification.md#check-it-with-your-own-channel) with a small channel (2026-12-24): 46 Helix reads with a user token, subscriptions to all 78 EventSub types that work over WebSocket, chat over Helix, EventSub and IRC. Repeat it before a minor or major version.
+- [ ] Refresh after HTTP 401 in a running session, and delivery of real events other than chat messages and channel updates.
+- [ ] Authorization code flow (with and without PKCE), implicit flow and a complete OpenID Connect login.
+- [ ] Hourly validation over a long session, webhook retries, conduits, session migration and revocation started by Twitch.
+- [ ] Helix writes, and APIs for affiliates, extension owners and game organizations (Channel Points, Bits, Extensions, Drops), which need suitable accounts.
+
+Fix every difference from the documentation, add a regression test and note it in the [report](live-verification.md).
 
 ## GitHub Packages
 

@@ -7,6 +7,7 @@ namespace TwitchDock.Helix.Clients;
 public sealed class TeamsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+    /// <summary>Gets the teams a broadcaster belongs to.</summary>
     public Task<HelixPage<ChannelTeam>> GetChannelTeamsAsync(string broadcasterId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -14,6 +15,7 @@ public sealed class TeamsClient(TwitchHttpClient transport)
             new HelixQuery().AddValue("broadcaster_id", broadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets a team by name or ID, including its members.</summary>
     public Task<HelixPage<TwitchTeam>> GetTeamsAsync(GetTeamsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

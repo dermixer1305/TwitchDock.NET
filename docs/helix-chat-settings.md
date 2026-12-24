@@ -71,7 +71,7 @@ All three IDs are query parameters of a bodyless POST that completes with 204. A
 ```csharp
 var pin = (await helix.Chat.GetPinnedChatMessageAsync("123", "456", cancellationToken)).Data.SingleOrDefault();
 if (pin is not null)
-    foreach (var fragment in pin.Message.Fragments)
+    foreach (var fragment in pin.Message?.Fragments ?? [])
         Console.WriteLine($"{fragment.Type}: {fragment.Text} {fragment.Emote?.Id} {fragment.Cheermote?.Bits} {fragment.Mention?.UserLogin}");
 
 await helix.Chat.PinChatMessageAsync("123", "456", "message-id", durationSeconds: 300, cancellationToken);

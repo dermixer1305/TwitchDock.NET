@@ -17,6 +17,12 @@ public sealed class ExtensionJwtTokenProvider : IAccessTokenProvider
     private readonly TimeProvider _time;
     private ExtensionSecret _secret;
 
+    /// <summary>Creates a provider for one extension.</summary>
+    /// <param name="extensionClientId">The extension's client ID.</param>
+    /// <param name="ownerUserId">The user ID of the extension's owner.</param>
+    /// <param name="secret">The secret that signs the tokens.</param>
+    /// <param name="lifetime">How long each token is valid, or null for the default.</param>
+    /// <param name="timeProvider">The clock for the expiry; defaults to the system clock.</param>
     public ExtensionJwtTokenProvider(string extensionClientId, string ownerUserId, ExtensionSecret secret, TimeSpan? lifetime = null, TimeProvider? timeProvider = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(extensionClientId);
@@ -35,6 +41,7 @@ public sealed class ExtensionJwtTokenProvider : IAccessTokenProvider
     /// <summary>The extension owner's user ID, written to the <c>user_id</c> claim.</summary>
     public string OwnerUserId { get; }
 
+    /// <summary>How long each token is valid.</summary>
     public TimeSpan Lifetime { get; }
 
     /// <summary>Signs subsequent tokens with a rotated secret, for example once a secret from Create Extension Secret is active.</summary>
@@ -44,6 +51,7 @@ public sealed class ExtensionJwtTokenProvider : IAccessTokenProvider
         Volatile.Write(ref _secret, secret);
     }
 
+    /// <summary>Signs a new token.</summary>
     public ValueTask<AccessToken> GetTokenAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -60,6 +68,7 @@ public sealed class ExtensionJwtTokenProvider : IAccessTokenProvider
         return GetTokenAsync(cancellationToken);
     }
 
+    /// <summary>Returns a description in which credentials are redacted.</summary>
     public override string ToString() => $"ExtensionJwtTokenProvider {{ ExtensionClientId = {ExtensionClientId}, OwnerUserId = {OwnerUserId}, Secret = [redacted] }}";
 }
 

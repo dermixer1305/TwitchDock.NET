@@ -42,3 +42,4 @@ docs/api/*.txt
 .DS_Store
 Thumbs.db
 desktop.ini
+live-check-report.md

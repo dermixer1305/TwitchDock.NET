@@ -84,6 +84,10 @@ public sealed partial class ModerationClient
                 anyUserScopes: [TwitchScopes.ModerationRead, TwitchScopes.ModeratorManageBannedUsers]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every banned user, fetching further pages of <see cref="GetBannedUsersAsync"/> on demand. An <c>After</c> cursor in the request
+    /// sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<BannedUser> EnumerateBannedUsersAsync(GetBannedUsersRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -142,6 +146,10 @@ public sealed partial class ModerationClient
                 anyUserScopes: [TwitchScopes.ModeratorReadUnbanRequests, TwitchScopes.ModeratorManageUnbanRequests]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every unban request, fetching further pages of <see cref="GetUnbanRequestsAsync"/> on demand. An <c>After</c> cursor in the request
+    /// sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<UnbanRequest> EnumerateUnbanRequestsAsync(GetUnbanRequestsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -176,6 +184,10 @@ public sealed partial class ModerationClient
             cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every blocked term, fetching further pages of <see cref="GetBlockedTermsAsync"/> on demand. An <c>After</c> cursor in the request
+    /// sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<BlockedTerm> EnumerateBlockedTermsAsync(GetBlockedTermsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

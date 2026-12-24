@@ -13,6 +13,10 @@ public sealed class EventSubEventRouter
     private Func<EventSubSubscription, CancellationToken, Task>? _revocation;
     private Func<EventSubPayload, JsonException, CancellationToken, Task>? _deserializationError;
 
+    /// <summary>Registers the handler of one subscription type and version.</summary>
+    /// <param name="definition">The event to handle; see <see cref="EventSubEvents"/>.</param>
+    /// <param name="handler">Receives the event, its subscription and the dispatch's cancellation token.</param>
+    /// <returns>This router, so that calls can be chained.</returns>
     public EventSubEventRouter On<TEvent>(EventSubEventDefinition<TEvent> definition, Func<TEvent, EventSubSubscription, CancellationToken, Task> handler)
         where TEvent : class
     {

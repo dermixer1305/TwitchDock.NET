@@ -20,6 +20,7 @@ public sealed class OpenIdSigningKeyCache
     private KeySet? _keys;
     private DateTimeOffset? _failedAt;
 
+    /// <summary>Creates an empty cache. The keys are fetched when the first ID token is validated.</summary>
     /// <param name="timeProvider">Clock for key age, refetch rate limiting and failure retention.</param>
     public OpenIdSigningKeyCache(TimeProvider? timeProvider = null) => _time = timeProvider ?? TimeProvider.System;
 

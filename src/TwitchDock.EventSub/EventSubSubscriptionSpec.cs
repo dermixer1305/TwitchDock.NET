@@ -4,10 +4,15 @@ namespace TwitchDock.EventSub;
 [Flags]
 public enum EventSubTransports
 {
+    /// <summary>No transport.</summary>
     None = 0,
+    /// <summary>A WebSocket session, authorized with a user token.</summary>
     WebSocket = 1,
+    /// <summary>An HTTPS callback, created with an app token.</summary>
     Webhook = 2,
+    /// <summary>A conduit, created with an app token.</summary>
     Conduit = 4,
+    /// <summary>Every transport.</summary>
     All = WebSocket | Webhook | Conduit,
 }
 
@@ -18,8 +23,11 @@ public enum EventSubTransports
 /// </summary>
 public sealed class EventSubSubscriptionSpec
 {
+    /// <summary>The subscription type, for example <c>channel.follow</c>.</summary>
     public required string Type { get; init; }
+    /// <summary>The subscription version, for example <c>2</c>.</summary>
     public required string Version { get; init; }
+    /// <summary>What the subscription applies to, for example the <c>broadcaster_user_id</c>.</summary>
     public required IReadOnlyDictionary<string, string> Condition { get; init; }
     /// <summary>Scopes the authorizing user must have granted (all of them).</summary>
     public IReadOnlyList<string> RequiredScopes { get; init => field = value ?? []; } = [];
@@ -27,10 +35,12 @@ public sealed class EventSubSubscriptionSpec
     public IReadOnlyList<string> AnyOfScopes { get; init => field = value ?? []; } = [];
     /// <summary>The condition user whose token must authorize a WebSocket subscription; null when no specific user is required.</summary>
     public string? AuthorizingUserId { get; init; }
+    /// <summary>The transports Twitch accepts for this type; all by default.</summary>
     public EventSubTransports Transports { get; init; } = EventSubTransports.All;
     /// <summary>Sends is_batching_enabled=true, which batched types such as drop.entitlement.grant require.</summary>
     public bool IsBatchingEnabled { get; init; }
 
+    /// <summary>Returns the type and version, for example <c>channel.follow@2</c>.</summary>
     public override string ToString() => $"{Type}@{Version}";
 }
 

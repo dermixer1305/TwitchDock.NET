@@ -4,6 +4,7 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.EventSub;
 
+/// <summary>Creates EventSub subscriptions from <see cref="EventSubSubscriptions"/>.</summary>
 public static class HelixEventSubExtensions
 {
     /// <summary>

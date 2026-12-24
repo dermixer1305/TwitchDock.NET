@@ -22,6 +22,11 @@ public sealed class RefreshingTokenProvider : IAccessTokenProvider, ITokenMetada
     private ExceptionDispatchInfo? _failure;
     private DateTimeOffset _failureUntil;
 
+    /// <summary>Creates a provider for one authorization.</summary>
+    /// <param name="acquire">Gets new tokens. It receives the current refresh token, or null when there is none, for example for app tokens.</param>
+    /// <param name="initialToken">Tokens from an earlier run or a finished login; null acquires them on first use.</param>
+    /// <param name="persist">Stores each newly acquired token response, for example with <see cref="FileTokenStore"/>.</param>
+    /// <param name="timeProvider">The clock for expiry and backoff; defaults to the system clock.</param>
     public RefreshingTokenProvider(Func<string?, CancellationToken, Task<OAuthTokenResponse>> acquire,
         OAuthTokenResponse? initialToken = null,
         Func<OAuthTokenResponse, CancellationToken, Task>? persist = null, TimeProvider? timeProvider = null)
@@ -32,6 +37,7 @@ public sealed class RefreshingTokenProvider : IAccessTokenProvider, ITokenMetada
         if (initialToken is not null) SetToken(initialToken);
     }
 
+    /// <summary>Returns the current token, acquiring one first when there is none.</summary>
     public async ValueTask<AccessToken> GetTokenAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -39,6 +45,7 @@ public sealed class RefreshingTokenProvider : IAccessTokenProvider, ITokenMetada
         return token ?? await AcquireAsync(null, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Refreshes a rejected token, reusing a newer one when another request already refreshed it.</summary>
     public ValueTask<AccessToken> RefreshTokenAsync(AccessToken rejectedToken, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(rejectedToken);
@@ -91,6 +98,9 @@ public sealed class RefreshingTokenProvider : IAccessTokenProvider, ITokenMetada
         Volatile.Write(ref _token, next);
     }
 
+    /// <summary>
+    /// Adopts the validated scopes, user ID and expiry when the validated token is still current. Returns false after a concurrent rotation.
+    /// </summary>
     public async ValueTask<bool> UpdateMetadataAsync(AccessToken validatedToken, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(validatedToken);
