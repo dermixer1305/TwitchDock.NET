@@ -5,24 +5,36 @@ public sealed class TwitchOAuthCallbackException(string message, string? error =
 {
     /// <summary>The OAuth error code, for example access_denied when the user declined.</summary>
     public string? Error { get; } = error;
+    /// <summary>Twitch's explanation of the error; null when the redirect carried none.</summary>
     public string? ErrorDescription { get; } = errorDescription;
 }
 
+/// <summary>The successful redirect of the authorization code flow.</summary>
 public sealed class AuthorizationCodeCallback
 {
+    /// <summary>
+    /// The single-use authorization code. Exchange it with <see cref="TwitchOAuthClient.ExchangeCodeAsync"/> or <see
+    /// cref="TwitchOAuthClient.ExchangePkceCodeAsync"/>.
+    /// </summary>
     public required string Code { get; init; }
+    /// <summary>The scopes the user granted.</summary>
     public IReadOnlyList<string> Scopes { get; init => field = value ?? []; } = [];
+    /// <summary>Returns a description in which credentials are redacted.</summary>
     public override string ToString() => "AuthorizationCodeCallback [redacted]";
 }
 
+/// <summary>The successful redirect of the implicit grant flow.</summary>
 public sealed class ImplicitGrantCallback
 {
     /// <summary>The access token; null for an id_token-only response (OpenIdResponseType.IdToken).</summary>
     public string? AccessToken { get; init; }
     /// <summary>Present when the openid scope was requested with an id_token response type.</summary>
     public string? IdToken { get; init; }
+    /// <summary>The scopes the user granted.</summary>
     public IReadOnlyList<string> Scopes { get; init => field = value ?? []; } = [];
+    /// <summary>The token type, <c>bearer</c>.</summary>
     public string TokenType { get; init => field = value ?? "bearer"; } = "bearer";
+    /// <summary>Returns a description in which credentials are redacted.</summary>
     public override string ToString() => "ImplicitGrantCallback [redacted]";
 }
 

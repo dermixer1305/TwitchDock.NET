@@ -10,6 +10,7 @@ namespace TwitchDock.EventSub;
 /// <summary>One receive loop per client. Callbacks run sequentially and must return promptly.</summary>
 public sealed class EventSubWebSocketClient
 {
+    /// <summary>Twitch's EventSub WebSocket server.</summary>
     public static readonly Uri DefaultEndpoint = new("wss://eventsub.wss.twitch.tv/ws");
     private const double MaxBackoffSeconds = 30;
     /// <summary>

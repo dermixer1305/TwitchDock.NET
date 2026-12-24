@@ -102,6 +102,10 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
             authorization: AppOrUserToken, cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every live channel, fetching further pages of <see cref="GetExtensionLiveChannelsAsync"/> on demand. An <c>After</c> cursor in the
+    /// request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<ExtensionLiveChannel> EnumerateExtensionLiveChannelsAsync(GetExtensionLiveChannelsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

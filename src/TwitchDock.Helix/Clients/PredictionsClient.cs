@@ -4,10 +4,15 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Channel Points Predictions.</summary>
 public sealed class PredictionsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>
+    /// Gets one page of the channel's predictions, newest first, or the ones with the given IDs. Requires the broadcaster's
+    /// <c>channel:read:predictions</c> or <c>channel:manage:predictions</c>.
+    /// </summary>
     public Task<HelixPage<TwitchPrediction>> GetPredictionsAsync(GetPredictionsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -18,6 +23,10 @@ public sealed class PredictionsClient(TwitchHttpClient transport)
             authorization: new([], requiredUserId: request.BroadcasterId, anyUserScopes: [TwitchScopes.ChannelReadPredictions, TwitchScopes.ChannelManagePredictions]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every prediction, fetching further pages of <see cref="GetPredictionsAsync"/> on demand. An <c>After</c> cursor in the request sets
+    /// the starting page.
+    /// </summary>
     public IAsyncEnumerable<TwitchPrediction> EnumeratePredictionsAsync(GetPredictionsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -26,6 +35,10 @@ public sealed class PredictionsClient(TwitchHttpClient transport)
         return HelixPagination.EnumerateAsync((cursor, ct) => GetPredictionsAsync(snapshot with { After = cursor ?? snapshot.After }, ct), cancellationToken);
     }
 
+    /// <summary>
+    /// Starts a prediction with 2 to 10 outcomes. Only one prediction can run at a time. Requires the broadcaster's
+    /// <c>channel:manage:predictions</c>.
+    /// </summary>
     public Task<HelixPage<TwitchPrediction>> CreatePredictionAsync(CreatePredictionRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -40,6 +53,10 @@ public sealed class PredictionsClient(TwitchHttpClient transport)
             authorization: new([TwitchScopes.ChannelManagePredictions], requiredUserId: request.BroadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Locks, resolves or cancels a prediction. Resolving needs the winning outcome; canceling refunds the points. Requires the broadcaster's
+    /// <c>channel:manage:predictions</c>.
+    /// </summary>
     public Task<HelixPage<TwitchPrediction>> EndPredictionAsync(EndPredictionRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

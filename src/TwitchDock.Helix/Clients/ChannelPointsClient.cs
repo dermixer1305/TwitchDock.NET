@@ -5,12 +5,16 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Channel Points custom rewards and their redemptions.</summary>
 public sealed class ChannelPointsClient(TwitchHttpClient transport)
 {
     private const string RewardsPath = "channel_points/custom_rewards";
     private const string RedemptionsPath = "channel_points/custom_rewards/redemptions";
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>
+    /// Creates a custom reward. Requires the broadcaster's <c>channel:manage:redemptions</c>. A channel can have at most 50 rewards.
+    /// </summary>
     public Task<HelixPage<CustomReward>> CreateCustomRewardAsync(string broadcasterId, CreateCustomRewardRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -33,6 +37,9 @@ public sealed class ChannelPointsClient(TwitchHttpClient transport)
             authorization: Manage(broadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Gets the channel's custom rewards. Requires the broadcaster's <c>channel:read:redemptions</c> or <c>channel:manage:redemptions</c>.
+    /// </summary>
     public Task<HelixPage<CustomReward>> GetCustomRewardsAsync(GetCustomRewardsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -42,6 +49,9 @@ public sealed class ChannelPointsClient(TwitchHttpClient transport)
             authorization: Read(request.BroadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Changes a custom reward this app created; only properties that are set change. Requires the broadcaster's <c>channel:manage:redemptions</c>.
+    /// </summary>
     public Task<HelixPage<CustomReward>> UpdateCustomRewardAsync(string broadcasterId, string rewardId, UpdateCustomRewardRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);
@@ -54,6 +64,10 @@ public sealed class ChannelPointsClient(TwitchHttpClient transport)
             authorization: Manage(broadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Gets one page of redemptions of a reward this app created. Requires the broadcaster's <c>channel:read:redemptions</c> or
+    /// <c>channel:manage:redemptions</c>.
+    /// </summary>
     public Task<HelixPage<CustomRewardRedemption>> GetCustomRewardRedemptionsAsync(GetCustomRewardRedemptionsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -70,6 +84,10 @@ public sealed class ChannelPointsClient(TwitchHttpClient transport)
             authorization: Read(request.BroadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every redemption, fetching further pages of <see cref="GetCustomRewardRedemptionsAsync"/> on demand. An <c>After</c> cursor in the
+    /// request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<CustomRewardRedemption> EnumerateCustomRewardRedemptionsAsync(GetCustomRewardRedemptionsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -78,6 +96,10 @@ public sealed class ChannelPointsClient(TwitchHttpClient transport)
         return HelixPagination.EnumerateAsync((cursor, ct) => GetCustomRewardRedemptionsAsync(snapshot with { After = cursor ?? snapshot.After }, ct), cancellationToken);
     }
 
+    /// <summary>
+    /// Fulfills or cancels redemptions of a reward this app created; canceling refunds the points. Requires the broadcaster's
+    /// <c>channel:manage:redemptions</c>.
+    /// </summary>
     public Task<HelixPage<CustomRewardRedemption>> UpdateRedemptionStatusAsync(UpdateRedemptionStatusRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

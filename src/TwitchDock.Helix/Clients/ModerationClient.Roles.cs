@@ -16,6 +16,10 @@ public sealed partial class ModerationClient
             authorization: new([TwitchScopes.UserReadModeratedChannels], allowAppToken: true, requiredUserId: request.UserId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every moderated channel, fetching further pages of <see cref="GetModeratedChannelsAsync"/> on demand. An <c>After</c> cursor in the
+    /// request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<ModeratedChannel> EnumerateModeratedChannelsAsync(GetModeratedChannelsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -33,6 +37,10 @@ public sealed partial class ModerationClient
             cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every moderator, fetching further pages of <see cref="GetModeratorsAsync"/> on demand. An <c>After</c> cursor in the request sets
+    /// the starting page.
+    /// </summary>
     public IAsyncEnumerable<ChannelModerator> EnumerateModeratorsAsync(GetModeratorsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -60,6 +68,10 @@ public sealed partial class ModerationClient
             cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every VIP, fetching further pages of <see cref="GetVipsAsync"/> on demand. An <c>After</c> cursor in the request sets the starting
+    /// page.
+    /// </summary>
     public IAsyncEnumerable<ChannelVip> EnumerateVipsAsync(GetVipsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

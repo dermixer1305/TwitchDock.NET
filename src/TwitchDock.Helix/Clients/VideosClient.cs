@@ -3,9 +3,11 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Published videos: past broadcasts, highlights and uploads.</summary>
 public sealed class VideosClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+    /// <summary>Gets one page of published videos by user, by game or by ID.</summary>
     public Task<HelixPage<TwitchVideo>> GetVideosAsync(GetVideosRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -27,6 +29,10 @@ public sealed class VideosClient(TwitchHttpClient transport)
                 .AddPage(request.First, request.After, request.Before), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every video, fetching further pages of <see cref="GetVideosAsync"/> on demand. An <c>After</c> cursor in the request sets the
+    /// starting page.
+    /// </summary>
     public IAsyncEnumerable<TwitchVideo> EnumerateVideosAsync(GetVideosRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

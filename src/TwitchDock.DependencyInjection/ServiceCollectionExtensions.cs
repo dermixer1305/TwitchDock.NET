@@ -9,6 +9,7 @@ using TwitchDock.Helix;
 
 namespace TwitchDock.DependencyInjection;
 
+/// <summary>Registers the TwitchDock clients with dependency injection.</summary>
 public static class ServiceCollectionExtensions
 {
     private static readonly string[] CredentialHeaders = ["Authorization"];

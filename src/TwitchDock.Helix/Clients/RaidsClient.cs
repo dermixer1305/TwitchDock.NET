@@ -7,6 +7,7 @@ namespace TwitchDock.Helix.Clients;
 public sealed class RaidsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+    /// <summary>Starts a raid to another channel. Viewers join when the broadcaster confirms or after the 90-second countdown.</summary>
     public Task<HelixPage<RaidResult>> StartRaidAsync(string fromBroadcasterId, string toBroadcasterId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fromBroadcasterId);
@@ -17,6 +18,7 @@ public sealed class RaidsClient(TwitchHttpClient transport)
             authorization: new(["channel:manage:raids"], requiredUserId: fromBroadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Cancels the pending raid.</summary>
     public Task CancelRaidAsync(string broadcasterId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(broadcasterId);

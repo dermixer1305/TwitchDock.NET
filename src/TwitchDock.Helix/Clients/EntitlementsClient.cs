@@ -33,6 +33,10 @@ public sealed class EntitlementsClient(TwitchHttpClient transport)
             authorization: new([], allowAppToken: true, allowUserToken: request.UserId is null), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every entitlement, fetching further pages of <see cref="GetDropsEntitlementsAsync"/> on demand. An <c>After</c> cursor in the
+    /// request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<DropsEntitlement> EnumerateDropsEntitlementsAsync(GetDropsEntitlementsRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();

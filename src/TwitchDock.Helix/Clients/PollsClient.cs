@@ -4,10 +4,15 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Polls.</summary>
 public sealed class PollsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>
+    /// Gets one page of the channel's polls, newest first, or the polls with the given IDs. Requires the broadcaster's <c>channel:read:polls</c> or
+    /// <c>channel:manage:polls</c>.
+    /// </summary>
     public Task<HelixPage<TwitchPoll>> GetPollsAsync(GetPollsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -18,6 +23,10 @@ public sealed class PollsClient(TwitchHttpClient transport)
             authorization: new([], requiredUserId: request.BroadcasterId, anyUserScopes: [TwitchScopes.ChannelReadPolls, TwitchScopes.ChannelManagePolls]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every poll, fetching further pages of <see cref="GetPollsAsync"/> on demand. An <c>After</c> cursor in the request sets the
+    /// starting page.
+    /// </summary>
     public IAsyncEnumerable<TwitchPoll> EnumeratePollsAsync(GetPollsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -26,6 +35,7 @@ public sealed class PollsClient(TwitchHttpClient transport)
         return HelixPagination.EnumerateAsync((cursor, ct) => GetPollsAsync(snapshot with { After = cursor ?? snapshot.After }, ct), cancellationToken);
     }
 
+    /// <summary>Starts a poll with 2 to 5 choices. Only one poll can run at a time. Requires the broadcaster's <c>channel:manage:polls</c>.</summary>
     public Task<HelixPage<TwitchPoll>> CreatePollAsync(CreatePollRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -42,6 +52,10 @@ public sealed class PollsClient(TwitchHttpClient transport)
             authorization: new([TwitchScopes.ChannelManagePolls], requiredUserId: request.BroadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Ends the active poll and shows (<c>TERMINATED</c>) or hides (<c>ARCHIVED</c>) its result. Requires the broadcaster's
+    /// <c>channel:manage:polls</c>.
+    /// </summary>
     public Task<HelixPage<TwitchPoll>> EndPollAsync(EndPollRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

@@ -6,14 +6,22 @@ namespace TwitchDock.EventSub;
 /// <summary>A framework-independent webhook request: the Twitch-Eventsub-Message-* headers and the exact raw body bytes.</summary>
 public sealed class EventSubWebhookRequest
 {
+    /// <summary>The name of the header with the message ID.</summary>
     public const string MessageIdHeader = "Twitch-Eventsub-Message-Id";
+    /// <summary>The name of the header with the message type.</summary>
     public const string MessageTypeHeader = "Twitch-Eventsub-Message-Type";
+    /// <summary>The name of the header with the time of the message.</summary>
     public const string MessageTimestampHeader = "Twitch-Eventsub-Message-Timestamp";
+    /// <summary>The name of the header with the signature.</summary>
     public const string MessageSignatureHeader = "Twitch-Eventsub-Message-Signature";
 
+    /// <summary>The message's unique ID. Twitch retries a delivery with the same ID.</summary>
     public required string MessageId { get; init; }
+    /// <summary>The message type: <c>notification</c>, <c>webhook_callback_verification</c> or <c>revocation</c>.</summary>
     public required string MessageType { get; init; }
+    /// <summary>When Twitch sent the message, as the unmodified header text; it is part of the signature.</summary>
     public required string MessageTimestamp { get; init; }
+    /// <summary>The HMAC-SHA256 signature, starting with <c>sha256=</c>.</summary>
     public required string MessageSignature { get; init; }
     /// <summary>The unmodified request body. Re-serialized JSON fails signature verification.</summary>
     public required ReadOnlyMemory<byte> Body { get; init; }
@@ -33,8 +41,11 @@ public sealed class EventSubWebhookRequest
 /// <summary>The response the host should send back to Twitch.</summary>
 public sealed class EventSubWebhookResponse
 {
+    /// <summary>The HTTP status code.</summary>
     public int StatusCode { get; init; }
+    /// <summary>The content type; null when there is no body.</summary>
     public string? ContentType { get; init; }
+    /// <summary>The text to send, which answers a callback verification; null otherwise.</summary>
     public string? Body { get; init; }
 }
 
@@ -55,6 +66,10 @@ public sealed class EventSubWebhookHandler
     private readonly EventSubEventRouter _router;
     private readonly MessageDeduplicator _deduplicator;
 
+    /// <summary>Creates a handler for one webhook secret.</summary>
+    /// <param name="verifier">Checks signatures and message age.</param>
+    /// <param name="router">Runs the registered event handlers.</param>
+    /// <param name="deduplicator">Remembers processed message IDs; defaults to a new process-local one.</param>
     public EventSubWebhookHandler(EventSubWebhookVerifier verifier, EventSubEventRouter router, MessageDeduplicator? deduplicator = null)
     {
         _verifier = verifier ?? throw new ArgumentNullException(nameof(verifier));
@@ -62,6 +77,13 @@ public sealed class EventSubWebhookHandler
         _deduplicator = deduplicator ?? new();
     }
 
+    /// <summary>Verifies a delivery and runs its handlers.</summary>
+    /// <param name="request">The headers and the raw body.</param>
+    /// <param name="cancellationToken">Passed to the handlers.</param>
+    /// <returns>
+    /// 200 with the challenge, 204 for an accepted delivery, 400 for a malformed one, 403 for a wrong signature or a stale message, or 503 when the
+    /// deduplicator is full.
+    /// </returns>
     public async Task<EventSubWebhookResponse> HandleAsync(EventSubWebhookRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

@@ -4,6 +4,7 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix;
 
+/// <summary>Source-generated JSON metadata of all Helix models, for reflection-free and AOT-safe serialization.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(HelixPage<TwitchUser>))]
 [JsonSerializable(typeof(HelixPage<BlockedUser>))]

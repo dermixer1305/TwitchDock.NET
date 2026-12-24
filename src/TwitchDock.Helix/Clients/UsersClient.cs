@@ -6,10 +6,15 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>User accounts, blocked users and installed extensions.</summary>
 public sealed class UsersClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>
+    /// Gets up to 100 users by ID or login name. Without a filter it returns the owner of the user token. The email address needs
+    /// <c>user:read:email</c>.
+    /// </summary>
     public Task<HelixPage<TwitchUser>> GetUsersAsync(GetUsersRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();
@@ -21,6 +26,7 @@ public sealed class UsersClient(TwitchHttpClient transport)
             authorization: request.Ids.Count + request.Logins.Count == 0 ? new([]) : null, cancellationToken: cancellationToken);
     }
 
+    /// <summary>Changes the description of the authenticated user. Requires <c>user:edit</c>.</summary>
     public Task<HelixPage<TwitchUser>> UpdateUserAsync(UpdateUserRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();
@@ -29,6 +35,10 @@ public sealed class UsersClient(TwitchHttpClient transport)
             new HelixQuery().AddValue("description", request.Description), authorization: new([TwitchScopes.UserEdit]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Gets one page of the users a broadcaster blocked, or checks up to 100 users. Requires the broadcaster's <c>user:read:blocked_users</c> or
+    /// <c>user:manage:blocked_users</c>.
+    /// </summary>
     public Task<HelixPage<BlockedUser>> GetUserBlockListAsync(GetUserBlockListRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -38,6 +48,10 @@ public sealed class UsersClient(TwitchHttpClient transport)
             authorization: new([], requiredUserId: request.BroadcasterId, anyUserScopes: [TwitchScopes.UserReadBlockedUsers, TwitchScopes.UserManageBlockedUsers]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every blocked user, fetching further pages of <see cref="GetUserBlockListAsync"/> on demand. An <c>After</c> cursor in the request
+    /// sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<BlockedUser> EnumerateUserBlockListAsync(GetUserBlockListRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -46,6 +60,7 @@ public sealed class UsersClient(TwitchHttpClient transport)
         return HelixPagination.EnumerateAsync((cursor, ct) => GetUserBlockListAsync(snapshot with { After = cursor ?? snapshot.After }, ct), cancellationToken);
     }
 
+    /// <summary>Blocks a user for the authenticated user. Requires <c>user:manage:blocked_users</c>.</summary>
     public Task BlockUserAsync(BlockUserRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -57,6 +72,7 @@ public sealed class UsersClient(TwitchHttpClient transport)
             authorization: new([TwitchScopes.UserManageBlockedUsers]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Unblocks a user for the authenticated user. Requires <c>user:manage:blocked_users</c>.</summary>
     public Task UnblockUserAsync(string targetUserId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(targetUserId);
@@ -78,6 +94,7 @@ public sealed class UsersClient(TwitchHttpClient transport)
         => _transport.SendAsync(HttpMethod.Get, "users/extensions/list", HelixJsonContext.Default.HelixPageInstalledUserExtension,
             authorization: new([], anyUserScopes: [TwitchScopes.UserReadBroadcast, TwitchScopes.UserEditBroadcast]), cancellationToken: cancellationToken);
 
+    /// <summary>Gets the extensions a broadcaster has activated. Without <paramref name="userId"/> it uses the owner of the user token.</summary>
     public Task<UserActiveExtensionsResponse> GetUserActiveExtensionsAsync(string? userId = null, CancellationToken cancellationToken = default)
     {
         if (userId is not null) ArgumentException.ThrowIfNullOrWhiteSpace(userId);
@@ -85,6 +102,10 @@ public sealed class UsersClient(TwitchHttpClient transport)
             new HelixQuery().AddValue("user_id", userId), authorization: userId is null ? new([]) : null, cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Activates, moves or deactivates installed extensions of the authenticated broadcaster. Requires <c>user:edit:broadcast</c> or
+    /// <c>channel:manage:extensions</c>.
+    /// </summary>
     public Task<UserActiveExtensionsResponse> UpdateUserExtensionsAsync(UpdateUserExtensionsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

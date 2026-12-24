@@ -9,8 +9,10 @@ namespace TwitchDock.Core;
 /// </summary>
 public sealed class EmptyStringAsNullDateTimeOffsetConverter : JsonConverter<DateTimeOffset?>
 {
+    /// <summary>Always true, so that a JSON null is read by this converter.</summary>
     public override bool HandleNull => true;
 
+    /// <summary>Reads a timestamp; null and an empty string become null.</summary>
     public override DateTimeOffset? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType == JsonTokenType.Null) return null;
@@ -20,6 +22,7 @@ public sealed class EmptyStringAsNullDateTimeOffsetConverter : JsonConverter<Dat
         return reader.GetDateTimeOffset();
     }
 
+    /// <summary>Writes the timestamp, or a JSON null.</summary>
     public override void Write(Utf8JsonWriter writer, DateTimeOffset? value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);

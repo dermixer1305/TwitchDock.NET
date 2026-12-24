@@ -4,6 +4,7 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Downloadable analytics reports for extensions and games.</summary>
 public sealed class AnalyticsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
@@ -26,6 +27,10 @@ public sealed class AnalyticsClient(TwitchHttpClient transport)
             authorization: new(["analytics:read:games"]), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every report, fetching further pages of <see cref="GetExtensionAnalyticsAsync"/> on demand. An <c>After</c> cursor in the request
+    /// sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<ExtensionAnalyticsReport> EnumerateExtensionAnalyticsAsync(GetExtensionAnalyticsRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();
@@ -37,6 +42,10 @@ public sealed class AnalyticsClient(TwitchHttpClient transport)
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every report, fetching further pages of <see cref="GetGameAnalyticsAsync"/> on demand. An <c>After</c> cursor in the request sets
+    /// the starting page.
+    /// </summary>
     public IAsyncEnumerable<GameAnalyticsReport> EnumerateGameAnalyticsAsync(GetGameAnalyticsRequest? request = null, CancellationToken cancellationToken = default)
     {
         request ??= new();

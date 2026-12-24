@@ -3,10 +3,14 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Channel subscriptions.</summary>
 public sealed class SubscriptionsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>
+    /// Gets one page of the channel's subscribers, or checks up to 100 users. Requires the broadcaster's <c>channel:read:subscriptions</c>.
+    /// </summary>
     public Task<BroadcasterSubscriptionsResponse> GetBroadcasterSubscriptionsAsync(GetBroadcasterSubscriptionsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -20,6 +24,10 @@ public sealed class SubscriptionsClient(TwitchHttpClient transport)
             authorization: new([TwitchScopes.ChannelReadSubscriptions], allowAppToken: true, requiredUserId: request.BroadcasterId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every subscription, fetching further pages of <see cref="GetBroadcasterSubscriptionsAsync"/> on demand. An <c>After</c> cursor in
+    /// the request sets the starting page.
+    /// </summary>
     public IAsyncEnumerable<BroadcasterSubscription> EnumerateBroadcasterSubscriptionsAsync(GetBroadcasterSubscriptionsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

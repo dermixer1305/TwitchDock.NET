@@ -11,6 +11,7 @@ public sealed class TagsClient(TwitchHttpClient transport)
     private static readonly TwitchAuthorizationRequirement AnyToken = new([], allowAppToken: true);
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
+    /// <summary>Gets one page of the stream tags defined by Twitch.</summary>
     [Obsolete(DeprecationMessage)]
     public Task<HelixPage<StreamTag>> GetAllStreamTagsAsync(GetAllStreamTagsRequest? request = null, CancellationToken cancellationToken = default)
     {
@@ -21,6 +22,10 @@ public sealed class TagsClient(TwitchHttpClient transport)
             authorization: AnyToken, cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every tag, fetching further pages of <see cref="GetAllStreamTagsAsync"/> on demand. An <c>After</c> cursor in the request sets the
+    /// starting page.
+    /// </summary>
     [Obsolete(DeprecationMessage)]
     public IAsyncEnumerable<StreamTag> EnumerateAllStreamTagsAsync(GetAllStreamTagsRequest? request = null, CancellationToken cancellationToken = default)
     {
@@ -30,6 +35,7 @@ public sealed class TagsClient(TwitchHttpClient transport)
         return HelixPagination.EnumerateAsync((cursor, ct) => GetAllStreamTagsAsync(snapshot with { After = cursor ?? snapshot.After }, ct), cancellationToken);
     }
 
+    /// <summary>Gets the stream tags defined by Twitch that are set on a channel.</summary>
     [Obsolete(DeprecationMessage)]
     public Task<HelixPage<StreamTag>> GetStreamTagsAsync(string broadcasterId, CancellationToken cancellationToken = default)
     {

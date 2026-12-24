@@ -119,6 +119,7 @@ public sealed class FileTokenStore
         if (File.Exists(Path)) File.Delete(Path);
     }
 
+    /// <summary>Returns the file path, never the stored tokens.</summary>
     public override string ToString() => $"FileTokenStore [{Path}]";
 }
 

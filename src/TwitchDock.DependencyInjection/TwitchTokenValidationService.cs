@@ -8,12 +8,14 @@ using TwitchDock.Core;
 
 namespace TwitchDock.DependencyInjection;
 
+/// <summary>Settings of <see cref="TwitchTokenValidationService"/>.</summary>
 public sealed class TwitchTokenValidationOptions
 {
     /// <summary>The client ID the validated token must belong to.</summary>
     public required string ExpectedClientId { get; init; }
     /// <summary>Consecutive network or server failures tolerated before the service fails, which stops the host by default.</summary>
     public int MaxConsecutiveTransientFailures { get; init; } = 5;
+    /// <summary>The wait after a network or server failure before validating again; 30 seconds by default.</summary>
     public TimeSpan TransientRetryDelay { get; init; } = TimeSpan.FromSeconds(30);
     /// <summary>Called after each successful validation, for example to record the remaining lifetime.</summary>
     public Func<TokenValidation, CancellationToken, Task>? OnValidated { get; init; }
@@ -32,6 +34,7 @@ public sealed class TwitchTokenValidationService(TwitchOAuthClient oauth, IAcces
     private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
     private readonly ILogger _logger = logger ?? NullLogger<TwitchTokenValidationService>.Instance;
 
+    /// <summary>Validates the token until the host stops.</summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // Validate in the background so a slow or failing network call never blocks host startup.
@@ -79,6 +82,7 @@ public sealed class TwitchTokenValidationService(TwitchOAuthClient oauth, IAcces
     }
 }
 
+/// <summary>Registers the hourly token validation with dependency injection.</summary>
 public static class TwitchTokenValidationServiceCollectionExtensions
 {
     /// <summary>Registers <see cref="TwitchTokenValidationService"/> for the authorization registered with AddTwitchDock.</summary>

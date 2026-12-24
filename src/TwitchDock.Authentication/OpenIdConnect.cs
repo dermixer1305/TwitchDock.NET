@@ -5,34 +5,50 @@ using System.Text.Json;
 
 namespace TwitchDock.Authentication;
 
+/// <summary>What Twitch returns to the redirect URI of an OpenID Connect authorization request.</summary>
 public enum OpenIdResponseType
 {
     /// <summary>Authorization code flow; the token response then includes an id_token.</summary>
     Code,
+    /// <summary>Implicit flow that returns an access token in the URI fragment.</summary>
     Token,
+    /// <summary>Implicit flow that returns an ID token in the URI fragment.</summary>
     IdToken,
+    /// <summary>Implicit flow that returns an access token and an ID token in the URI fragment.</summary>
     TokenIdToken,
 }
 
 /// <summary>Optional claims to request: email, email_verified, picture, preferred_username, updated_at.</summary>
 public sealed class OpenIdClaimsRequest
 {
+    /// <summary>The claims to include in the ID token.</summary>
     public IReadOnlyList<string> IdToken { get; init => field = value ?? []; } = [];
+    /// <summary>The claims to include in the UserInfo response.</summary>
     public IReadOnlyList<string> UserInfo { get; init => field = value ?? []; } = [];
 }
 
 /// <summary>The UserInfo endpoint response. Optional claims are present only when requested and granted.</summary>
 public sealed class OpenIdUserInfo
 {
+    /// <summary>The client ID the claims were issued for.</summary>
     public string? Aud { get; init; }
+    /// <summary>When the claims expire, in Unix seconds.</summary>
     public long? Exp { get; init; }
+    /// <summary>When the claims were issued, in Unix seconds.</summary>
     public long? Iat { get; init; }
+    /// <summary>The issuer, <c>https://id.twitch.tv/oauth2</c>.</summary>
     public string? Iss { get; init; }
+    /// <summary>The user's ID.</summary>
     public required string Sub { get; init; }
+    /// <summary>The user's email address; null unless the claim was requested and the <c>user:read:email</c> scope granted.</summary>
     public string? Email { get; init; }
+    /// <summary>Whether Twitch verified the email address; null unless requested.</summary>
     public bool? EmailVerified { get; init; }
+    /// <summary>The URL of the user's profile image; null unless requested.</summary>
     public string? Picture { get; init; }
+    /// <summary>The user's display name; null unless requested.</summary>
     public string? PreferredUsername { get; init; }
+    /// <summary>When the user last updated their profile; null unless requested.</summary>
     public DateTimeOffset? UpdatedAt { get; init; }
 }
 
@@ -42,30 +58,50 @@ public sealed class OpenIdUserInfo
 /// </summary>
 public sealed class OpenIdTokenClaims
 {
+    /// <summary>The user's ID.</summary>
     public required string Subject { get; init; }
+    /// <summary>The issuer, <see cref="TwitchOAuthClient.OpenIdIssuer"/>.</summary>
     public required string Issuer { get; init; }
+    /// <summary>The client ID the token was issued for.</summary>
     public required string Audience { get; init; }
+    /// <summary>When the token expires.</summary>
     public DateTimeOffset ExpiresAt { get; init; }
+    /// <summary>When the token was issued.</summary>
     public DateTimeOffset IssuedAt { get; init; }
+    /// <summary>The nonce of the authorization request; null when it had none.</summary>
     public string? Nonce { get; init; }
+    /// <summary>The client ID that requested the token (<c>azp</c>); null when absent.</summary>
     public string? AuthorizedParty { get; init; }
+    /// <summary>The hash of the access token issued with this token (<c>at_hash</c>); null when absent.</summary>
     public string? AccessTokenHash { get; init; }
+    /// <summary>The user's email address; null unless the claim was requested and the <c>user:read:email</c> scope granted.</summary>
     public string? Email { get; init; }
+    /// <summary>Whether Twitch verified the email address; null unless requested.</summary>
     public bool? EmailVerified { get; init; }
+    /// <summary>The URL of the user's profile image; null unless requested.</summary>
     public string? Picture { get; init; }
+    /// <summary>The user's display name; null unless requested.</summary>
     public string? PreferredUsername { get; init; }
+    /// <summary>When the user last updated their profile; null unless requested.</summary>
     public DateTimeOffset? UpdatedAt { get; init; }
 }
 
 /// <summary>An ID token failed validation. Never trust its claims.</summary>
 public sealed class TwitchIdTokenException : Exception
 {
+    /// <summary>Creates the exception.</summary>
+    /// <param name="message">Why the token is not valid.</param>
     public TwitchIdTokenException(string message) : base(message) { }
+    /// <summary>Creates the exception.</summary>
+    /// <param name="message">Why the token is not valid.</param>
+    /// <param name="innerException">The underlying error.</param>
     public TwitchIdTokenException(string message, Exception innerException) : base(message, innerException) { }
 }
 
+/// <summary>Twitch's OAuth 2.0 and OpenID Connect endpoints: authorization URLs, token exchange, refresh, validation and revocation.</summary>
 public sealed partial class TwitchOAuthClient
 {
+    /// <summary>The issuer of Twitch's ID tokens.</summary>
     public const string OpenIdIssuer = "https://id.twitch.tv/oauth2";
     private const int MaxIdTokenLength = 16 * 1024;
     private static readonly TimeSpan ClockSkew = TimeSpan.FromMinutes(5);

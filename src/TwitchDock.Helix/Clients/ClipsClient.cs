@@ -3,6 +3,7 @@ using TwitchDock.Helix.Models;
 
 namespace TwitchDock.Helix.Clients;
 
+/// <summary>Clips: creating, finding and downloading them.</summary>
 public sealed class ClipsClient(TwitchHttpClient transport)
 {
     private readonly TwitchHttpClient _transport = transport ?? throw new ArgumentNullException(nameof(transport));
@@ -34,6 +35,7 @@ public sealed class ClipsClient(TwitchHttpClient transport)
             authorization: ClipManagement(request.EditorId), cancellationToken: cancellationToken);
     }
 
+    /// <summary>Gets one page of clips by broadcaster, by game or by ID.</summary>
     public Task<HelixPage<TwitchClip>> GetClipsAsync(GetClipsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -51,6 +53,10 @@ public sealed class ClipsClient(TwitchHttpClient transport)
                 .AddValue("is_featured", request.IsFeatured), cancellationToken: cancellationToken);
     }
 
+    /// <summary>
+    /// Enumerates every clip, fetching further pages of <see cref="GetClipsAsync"/> on demand. An <c>After</c> cursor in the request sets the
+    /// starting page.
+    /// </summary>
     public IAsyncEnumerable<TwitchClip> EnumerateClipsAsync(GetClipsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

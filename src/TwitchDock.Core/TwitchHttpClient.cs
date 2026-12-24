@@ -19,6 +19,13 @@ public sealed class TwitchHttpClient
     private readonly ILogger<TwitchHttpClient> _logger;
     private long _blockedUntilTicks;
 
+    /// <summary>Creates a transport for one authorization.</summary>
+    /// <param name="httpClient">Sends the requests; it is not disposed.</param>
+    /// <param name="tokens">Supplies and refreshes the access token.</param>
+    /// <param name="options">The client ID and the retry and size limits.</param>
+    /// <param name="timeProvider">The clock for retry delays; defaults to the system clock.</param>
+    /// <param name="logger">Receives rate-limit retries at debug level, never tokens or bodies.</param>
+    /// <exception cref="ArgumentException">The options are invalid.</exception>
     public TwitchHttpClient(HttpClient httpClient, IAccessTokenProvider tokens, TwitchHttpOptions options,
         TimeProvider? timeProvider = null, ILogger<TwitchHttpClient>? logger = null)
     {
@@ -30,6 +37,19 @@ public sealed class TwitchHttpClient
         _logger = logger ?? NullLogger<TwitchHttpClient>.Instance;
     }
 
+    /// <summary>
+    /// Sends a request and reads the JSON response. An expired token is refreshed once, and rate limits and transient errors are retried within the
+    /// limits of <see cref="TwitchHttpOptions"/>.
+    /// </summary>
+    /// <param name="method">The HTTP method.</param>
+    /// <param name="path">The path below <see cref="TwitchHttpOptions.BaseAddress"/>, for example <c>chat/settings</c>.</param>
+    /// <param name="responseType">The source-generated metadata of the response type.</param>
+    /// <param name="query">Query parameters; null values are left out, and a name may occur several times.</param>
+    /// <param name="jsonBody">The serialized JSON request body, if any.</param>
+    /// <param name="authorization">What the token needs; checked against its known metadata before sending.</param>
+    /// <param name="cancellationToken">Cancels waiting, retries and the request.</param>
+    /// <exception cref="TwitchApiException">Twitch answered with an error status.</exception>
+    /// <exception cref="TwitchAuthorizationException">The token is known to be insufficient.</exception>
     public async Task<T> SendAsync<T>(HttpMethod method, string path, JsonTypeInfo<T> responseType,
         IEnumerable<KeyValuePair<string, string?>>? query = null, ReadOnlyMemory<byte>? jsonBody = null,
         TwitchAuthorizationRequirement? authorization = null,
@@ -40,6 +60,18 @@ public sealed class TwitchHttpClient
             ?? throw new JsonException("Twitch returned an empty JSON response.");
     }
 
+    /// <summary>
+    /// Sends a request whose response has no content. An expired token is refreshed once, and rate limits and transient errors are retried within the
+    /// limits of <see cref="TwitchHttpOptions"/>.
+    /// </summary>
+    /// <param name="method">The HTTP method.</param>
+    /// <param name="path">The path below <see cref="TwitchHttpOptions.BaseAddress"/>, for example <c>chat/settings</c>.</param>
+    /// <param name="query">Query parameters; null values are left out, and a name may occur several times.</param>
+    /// <param name="jsonBody">The serialized JSON request body, if any.</param>
+    /// <param name="authorization">What the token needs; checked against its known metadata before sending.</param>
+    /// <param name="cancellationToken">Cancels waiting, retries and the request.</param>
+    /// <exception cref="TwitchApiException">Twitch answered with an error status.</exception>
+    /// <exception cref="TwitchAuthorizationException">The token is known to be insufficient.</exception>
     public async Task SendAsync(HttpMethod method, string path,
         IEnumerable<KeyValuePair<string, string?>>? query = null, ReadOnlyMemory<byte>? jsonBody = null,
         TwitchAuthorizationRequirement? authorization = null,
