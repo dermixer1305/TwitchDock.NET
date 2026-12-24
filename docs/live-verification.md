@@ -28,7 +28,11 @@ The program asks for the client ID (or reads `TWITCH_CLIENT_ID`), and for the cl
 
 With `--listen` it keeps running and prints every event that arrives. Follow the channel with a second account, change the stream title, raid it or go live to see real events. A real subscription or cheer costs money and is not needed: "Passed" for `channel.subscribe@1` shows that Twitch will deliver it, and the [acceptance suite](testing.md#acceptance-suite) reads Twitch's own example of every event.
 
-The program itself is tested against a local Twitch. **It has not been run against the real services yet**; the results below come from earlier checks.
+The program itself is tested against a local Twitch. **It has not been run with a real channel yet**; the results below come from other checks.
+
+### 2026-12-24: 1.0.0 before the release
+
+The checks of `LiveTwitchTests` that need no credentials, on Linux: 4 passed on .NET 8 and 4 on .NET 10. They receive the welcome of a real EventSub WebSocket session, read the public iCalendar, fetch and parse the OpenID signing keys, and map the errors for invalid credentials and tokens. The fifth check (Helix reads with an app token) was skipped because it needs the credentials of an app; it last passed on 2026-10-09.
 
 ### 2026-10-09: first checks
 
@@ -119,9 +123,11 @@ Das Programm fragt nach der Client-ID (oder liest `TWITCH_CLIENT_ID`) und bei ei
 
 Mit `--listen` läuft es weiter und zeigt jedes eintreffende Ereignis. Folge dem Kanal mit einem Zweitkonto, ändere den Streamtitel, raide ihn oder geh live, um echte Ereignisse zu sehen. Ein echtes Abo oder Bits kosten Geld und sind nicht nötig: „Passed“ bei `channel.subscribe@1` zeigt, dass Twitch das Ereignis zustellen wird, und die [Abnahmetests](testing.md#acceptance-suite) lesen zu jedem Ereignis das Beispiel von Twitch.
 
-Das Programm selbst ist gegen ein lokales Twitch getestet. **Gegen die echten Dienste lief es noch nicht**; die folgenden Ergebnisse stammen aus früheren Prüfungen.
+Das Programm selbst ist gegen ein lokales Twitch getestet. **Mit einem echten Kanal lief es noch nicht**; die folgenden Ergebnisse stammen aus anderen Prüfungen.
 
 ### Bisherige Ergebnisse
+
+Am **24.12.2026** bestanden vor der Veröffentlichung von 1.0.0 die Live-Tests, die keine Zugangsdaten brauchen, jeweils 4 von 4 unter .NET 8 und .NET 10: Aufbau einer echten EventSub-Verbindung, öffentlicher Kalender, OpenID-Schlüssel und Fehlermeldungen bei ungültigen Zugangsdaten. Der fünfte Test (Helix-Abfragen mit App-Token) wurde übersprungen, weil er Zugangsdaten einer App braucht; zuletzt bestand er am 09.10.2026.
 
 Am **09.10.2026** wurden echte Twitch-Dienste mit eigenen Zugangsdaten und einem Testkanal geprüft. Die automatischen Live-Tests bestanden jeweils **5 von 5 Prüfungen unter .NET 8 und .NET 10**; kein Test wurde übersprungen.
 
