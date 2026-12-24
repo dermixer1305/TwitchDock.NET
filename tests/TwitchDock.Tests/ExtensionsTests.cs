@@ -62,8 +62,8 @@ public sealed class ExtensionsTests
         var time = new ManualTimeProvider();
         var chat = ExtensionJwt.CreateExternal(Secret, OwnerId, channelId: "1", lifetime: TimeSpan.FromSeconds(30), timeProvider: time);
         Assert.Equal(Payload(",\"channel_id\":\"1\"", 1791547230), PayloadJson(chat));
-        var pubsub = ExtensionJwt.CreateForPubSub(Secret, OwnerId, "1", ["broadcast", "whisper-9", "broadcast"], timeProvider: time);
-        Assert.Equal(Payload(",\"channel_id\":\"1\",\"pubsub_perms\":{\"send\":[\"broadcast\",\"whisper-9\"]}"), PayloadJson(pubsub));
+        var pubsub = ExtensionJwt.CreateForPubSub(Secret, OwnerId, "1", ["broadcast", "whisper-U9", "broadcast"], timeProvider: time);
+        Assert.Equal(Payload(",\"channel_id\":\"1\",\"pubsub_perms\":{\"send\":[\"broadcast\",\"whisper-U9\"]}"), PayloadJson(pubsub));
         var global = ExtensionJwt.CreateForPubSub(Secret, OwnerId, ExtensionJwt.AllChannels, [ExtensionPubSubTargets.Global], TimeSpan.FromHours(1), time);
         Assert.Equal(Payload(",\"channel_id\":\"all\",\"pubsub_perms\":{\"send\":[\"global\"]}", 1791550800), PayloadJson(global));
         foreach (var token in new[] { chat, pubsub, global }) VerifySignature(token, SecretBase64);
@@ -192,7 +192,7 @@ public sealed class ExtensionsTests
         var client = JwtClient(http);
         var page = await client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = "ext", BroadcasterId = "1", Segments = ["broadcaster", "global"] });
         Assert.Equal("41245072", page.Data[0].BroadcasterId);
-        Assert.Null(page.Data[1].BroadcasterId);
+        Assert.Equal("", page.Data[1].BroadcasterId);
         Assert.Equal("hello config!", page.Data[1].Content);
         await client.SetExtensionConfigurationSegmentAsync(new() { ExtensionId = "ext", Segment = "developer", BroadcasterId = "1", Content = "{\"a\":1}", Version = "0.0.2" });
         await client.SetExtensionConfigurationSegmentAsync(new() { ExtensionId = "ext", Segment = "global", Content = "" });
@@ -232,8 +232,8 @@ public sealed class ExtensionsTests
             var body = await request.Content!.ReadAsStringAsync(ct);
             if (step == 1)
             {
-                Assert.Equal(Payload(",\"channel_id\":\"1\",\"pubsub_perms\":{\"send\":[\"broadcast\",\"whisper-9\"]}"), payload);
-                Assert.Equal("{\"target\":[\"broadcast\",\"whisper-9\"],\"broadcaster_id\":\"1\",\"is_global_broadcast\":false,\"message\":\"hello\"}", body);
+                Assert.Equal(Payload(",\"channel_id\":\"1\",\"pubsub_perms\":{\"send\":[\"broadcast\",\"whisper-U9\"]}"), payload);
+                Assert.Equal("{\"target\":[\"broadcast\",\"whisper-U9\"],\"broadcaster_id\":\"1\",\"is_global_broadcast\":false,\"message\":\"hello\"}", body);
             }
             else
             {
@@ -245,7 +245,7 @@ public sealed class ExtensionsTests
         var client = JwtClient(http);
         await client.SendExtensionPubSubMessageAsync(new()
         {
-            Target = [ExtensionPubSubTargets.Broadcast, ExtensionPubSubTargets.Whisper("9")], BroadcasterId = "1", IsGlobalBroadcast = false, Message = "hello"
+            Target = [ExtensionPubSubTargets.Broadcast, ExtensionPubSubTargets.Whisper("U9")], BroadcasterId = "1", IsGlobalBroadcast = false, Message = "hello"
         });
         await client.SendExtensionPubSubMessageAsync(new() { Target = [ExtensionPubSubTargets.Global], IsGlobalBroadcast = true, Message = "x" });
         // Channel claims never leak into later requests on the same flow.
@@ -326,8 +326,11 @@ public sealed class ExtensionsTests
         var secrets = (await client.GetExtensionSecretsAsync("ext")).Data.Single();
         Assert.Equal(1, secrets.FormatVersion);
         Assert.Equal(new DateTimeOffset(2026, 10, 9, 12, 5, 0, 123, TimeSpan.Zero).AddTicks(4560), secrets.Secrets[1].ActiveAt);
-        var created = (await client.CreateExtensionSecretAsync("ext", 300)).Data.Single().Secrets.Single();
-        Assert.Equal(DateTimeOffset.Parse("2026-10-09T12:10:00Z"), created.ActiveAt);
+        var created = (await client.CreateExtensionSecretAsync("ext", 300)).Data.Single().Secrets;
+        Assert.Equal(2, created.Count);
+        // The existing secret comes first and expires 65 minutes after the new one becomes active.
+        Assert.Equal(created[1].ActiveAt.AddMinutes(65), created[0].ExpiresAt);
+        Assert.Equal(DateTimeOffset.Parse("2026-10-09T12:10:00Z"), created[1].ActiveAt);
         await client.CreateExtensionSecretAsync("ext");
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => client.CreateExtensionSecretAsync("ext", 299));
         await Assert.ThrowsAsync<ArgumentException>(() => client.GetExtensionSecretsAsync(" "));
@@ -355,7 +358,8 @@ public sealed class ExtensionsTests
         Assert.Equal("https://example.org/icon-24.png", extension.IconUrls["24x24"]);
         Assert.Equal(16, extension.Views.Component!.AspectRatioX);
         Assert.Equal(300, extension.Views.Panel!.Height);
-        Assert.Equal("InTest", extension.State);
+        Assert.Equal("Testing", extension.State);
+        Assert.Equal(5333, extension.Views.Component.TargetHeight);
         var released = (await OAuthClient(http, AppToken).GetReleasedExtensionsAsync("ext")).Data.Single();
         Assert.Equal("Released", released.State);
         Assert.Empty(released.ScreenshotUrls);
@@ -444,6 +448,31 @@ public sealed class ExtensionsTests
     }
 
     [Fact]
+    public async Task BitsProductCostMayBeNull()
+    {
+        using var http = new HttpClient(new TestHttpHandler((_, _) => Task.FromResult(TestHttpHandler.Json(
+            "{\"data\":[{\"sku\":\"s\",\"cost\":null,\"in_development\":false,\"display_name\":\"d\",\"expiration\":null,\"is_broadcast\":false}]}"))));
+        var product = (await OAuthClient(http, AppToken).GetExtensionBitsProductsAsync()).Data.Single();
+        Assert.Null(product.Cost);
+        Assert.Null(product.Expiration);
+    }
+
+    [Fact]
+    public async Task LiveChannelEnumeratorContinuesPastEmptyPages()
+    {
+        var step = 0;
+        using var http = new HttpClient(new TestHttpHandler((_, _) => Task.FromResult(TestHttpHandler.Json(++step switch
+        {
+            1 => "{\"data\":[],\"pagination\":\"next\"}",
+            _ => "{\"data\":[{\"broadcaster_id\":\"3\",\"broadcaster_name\":\"\",\"game_name\":\"\",\"game_id\":\"\",\"title\":\"\"}],\"pagination\":\"\"}"
+        }))));
+        var ids = new List<string>();
+        await foreach (var channel in OAuthClient(http, AppToken).EnumerateExtensionLiveChannelsAsync(new() { ExtensionId = "ext" })) ids.Add(channel.BroadcasterId);
+        Assert.Equal(new[] { "3" }, ids);
+        Assert.Equal(2, step);
+    }
+
+    [Fact]
     public async Task BitsProductLimitsAreValidatedLocally()
     {
         var calls = 0;
@@ -451,8 +480,8 @@ public sealed class ExtensionsTests
         var client = OAuthClient(http, AppToken);
         UpdateExtensionBitsProductRequest Product(string sku = "sku", int amount = 1, string type = "bits", string name = "name")
             => new() { Sku = sku, Cost = new() { Amount = amount, Type = type }, DisplayName = name };
-        await client.UpdateExtensionBitsProductAsync(Product(new string('a', 255), 10000, name: string.Concat(Enumerable.Repeat("😀", 255))));
-        foreach (var invalid in new[] { Product(""), Product("has space"), Product("sküu"), Product("a/b"), Product(new string('a', 256)), Product(type: "BITS"), Product(name: " "), Product(name: new string('x', 256)) })
+        await client.UpdateExtensionBitsProductAsync(Product(new string('a', 255), 10000, name: string.Concat(Enumerable.Repeat("é", 127)) + "x"));
+        foreach (var invalid in new[] { Product(""), Product("has space"), Product("sküu"), Product("a/b"), Product(new string('a', 256)), Product(type: "BITS"), Product(name: " "), Product(name: new string('x', 256)), Product(name: string.Concat(Enumerable.Repeat("é", 128))) })
             await Assert.ThrowsAnyAsync<ArgumentException>(() => client.UpdateExtensionBitsProductAsync(invalid));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => client.UpdateExtensionBitsProductAsync(Product(amount: 0)));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => client.UpdateExtensionBitsProductAsync(Product(amount: 10001)));
@@ -467,17 +496,19 @@ public sealed class ExtensionsTests
         using var http = new HttpClient(new TestHttpHandler((_, _) => { calls++; return Task.FromResult(TestHttpHandler.Json("{\"data\":[]}")); }));
         var client = JwtClient(http);
         await client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = "ext", Segments = ["global", "global"] });
+        // Twitch ignores broadcaster_id for the global segment when reading; Set still rejects it.
+        await client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = "ext", Segments = ["global"], BroadcasterId = "1" });
         await client.SetExtensionConfigurationSegmentAsync(new() { ExtensionId = "ext", Segment = "broadcaster", BroadcasterId = "1", Content = new string('a', 5120) });
         await client.SendExtensionPubSubMessageAsync(new() { Target = ["broadcast"], BroadcasterId = "1", Message = string.Concat(Enumerable.Repeat("é", 2560)) });
         await client.SendExtensionChatMessageAsync("1", new() { Text = string.Concat(Enumerable.Repeat("😀", 280)), ExtensionId = "ext", ExtensionVersion = "1" });
-        Assert.Equal(4, calls);
+        Assert.Equal(5, calls);
 
         Func<Task>[] invalid =
         [
             () => client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = "ext" }),
             () => client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = "ext", Segments = ["Global"] }),
             () => client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = "ext", Segments = ["global", "developer"] }),
-            () => client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = "ext", Segments = ["global"], BroadcasterId = "1" }),
+            () => client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = "ext", Segments = ["global"], BroadcasterId = " " }),
             () => client.GetExtensionConfigurationSegmentsAsync(new() { ExtensionId = " ", Segments = ["global"] }),
             () => client.SetExtensionConfigurationSegmentAsync(new() { ExtensionId = "ext", Segment = "channel" }),
             () => client.SetExtensionConfigurationSegmentAsync(new() { ExtensionId = "ext", Segment = "developer" }),
@@ -505,7 +536,7 @@ public sealed class ExtensionsTests
             () => client.GetReleasedExtensionsAsync("ext", ""),
         ];
         foreach (var call in invalid) await Assert.ThrowsAnyAsync<ArgumentException>(call);
-        Assert.Equal(4, calls);
+        Assert.Equal(5, calls);
     }
 
     [Fact]
@@ -536,6 +567,7 @@ public sealed class ExtensionsTests
     [InlineData(HttpStatusCode.Unauthorized)]
     [InlineData(HttpStatusCode.Forbidden)]
     [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.Conflict)]
     [InlineData(HttpStatusCode.UnprocessableEntity)]
     [InlineData(HttpStatusCode.TooManyRequests)]
     public async Task ErrorsArePreservedWithMessageAndTraceIdForEveryEndpoint(HttpStatusCode status)

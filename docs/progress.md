@@ -1,10 +1,10 @@
-# Implementation progress (2026-12-22)
+# Implementation progress (2026-12-24)
 
 TwitchDock.NET is at **1.0.0-rc.7**. Every API in the pinned official documentation meets the definition of done. Selected real-credential tests passed and the public GitHub repository is configured. The packages are published on nuget.org. Broader live verification remains before 1.0.0. The original goals are in the [project plan](project-plan.md); next steps are in the [roadmap](roadmap.md).
 
 ## Coverage
 
-The [coverage matrix](api/coverage.json) inventories the official documentation snapshot of 2026-12-22 with source URLs and hashes. Rendered report: [coverage.md](coverage.md).
+The [coverage matrix](api/coverage.json) inventories the official documentation snapshot of 2026-12-24 with source URLs and hashes. Rendered report: [coverage.md](coverage.md).
 
 | Inventory | Entries | Complete | Availability notes |
 | --- | ---: | ---: | --- |
@@ -14,7 +14,7 @@ The [coverage matrix](api/coverage.json) inventories the official documentation 
 
 In November 2026 Twitch removed the two deprecated Tags endpoints (Get All Stream Tags, Get Stream Tags) from the reference, so they left the inventory; the obsolete SDK methods remain. The same refresh changed 38 Helix sections and removed the `whispers:read` scope; all 38 were reviewed and updated (see the [changelog](../CHANGELOG.md)).
 
-In December 2026 Twitch added three custom Power-up endpoints and the `channel:manage:power_ups` scope and changed four Helix sections; all were reviewed and implemented.
+In December 2026 Twitch added three custom Power-up endpoints and the `channel:manage:power_ups` scope and changed four Helix sections; all were reviewed and implemented. On 2026-12-23 it corrected the reference of all twelve Extensions endpoints; no field was added or removed, and validation and documentation were updated.
 
 "Complete" means: public SDK method or event, every documented parameter and response field, authorization handling, errors, passing tests and user documentation, with linked evidence. `tools/Test-ApiCoverage.ps1 -RequireComplete` passes.
 
@@ -33,7 +33,7 @@ In December 2026 Twitch added three custom Power-up endpoints and the `channel:m
 On Windows with .NET SDK 10.0.401 (runtimes 8.0 and 10.0):
 
 - `dotnet build TwitchDock.slnx -c Release`: 0 warnings, 0 errors (libraries, samples and tests; warnings are errors, AOT analyzers enabled).
-- Unit and contract tests: 981 passed on net8.0 and 981 on net10.0 (2026-12-22, on Linux).
+- Unit and contract tests: 984 passed on net8.0 and 984 on net10.0 (2026-12-24, on Linux).
 - Integration tests against Twitch CLI 1.1.24: all 4 passed on each framework (mock API, mock EventSub WebSocket with reconnect, signed webhooks for every CLI-supported type, callback verification).
 - `dotnet pack`: six `1.0.0-rc.7` packages with icon, per-package descriptions and the README. The package smoke test passed on net8.0 and net10.0 with JSON reflection disabled; native AOT smoke runs execute in CI (linux-x64) and passed locally as win-x64 executables for rc.1.
 - The webhook host sample answered the Twitch CLI's `verify-subscription` challenge, routed `stream.online` and `channel.follow` v2, and rejected a delivery signed with another secret (403).

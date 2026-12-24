@@ -36,13 +36,16 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
         ArgumentNullException.ThrowIfNull(request.Segments);
         if (request.Segments.Count == 0) throw new ArgumentException("At least one configuration segment is required.", nameof(request));
         foreach (var segment in request.Segments) ValidateSegmentName(segment);
-        ValidateSegmentBroadcaster(request.Segments.Any(RequiresBroadcaster), request.BroadcasterId);
+        // Twitch ignores broadcaster_id for the global segment here, unlike in Set Extension Configuration Segment.
+        if (request.BroadcasterId is not null || request.Segments.Any(RequiresBroadcaster)) ArgumentException.ThrowIfNullOrWhiteSpace(request.BroadcasterId);
         return _transport.SendAsync(HttpMethod.Get, ConfigurationsPath, HelixJsonContext.Default.HelixPageExtensionConfigurationSegment,
             new HelixQuery().AddValue("broadcaster_id", request.BroadcasterId).AddValue("extension_id", request.ExtensionId).AddValues("segment", request.Segments),
             authorization: ExtensionJwtOnly, cancellationToken: cancellationToken);
     }
 
-    /// <summary>EBS JWT. Sets a configuration segment (at most 5 KB). Active extension instances do not receive the update.</summary>
+    /// <summary>EBS JWT (user_id = extension owner). Replaces a whole configuration segment (at most 5 KB), including its version: omitted
+    /// content or version is stored as an empty string. Active extension instances do not receive the update. HTTP 409 means another
+    /// request updated the segment at the same time; retry it.</summary>
     public Task SetExtensionConfigurationSegmentAsync(SetExtensionConfigurationSegmentRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -71,7 +74,8 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
 
     /// <summary>
     /// EBS JWT. Sends a PubSub message to one channel or, with IsGlobalBroadcast, to all channels. <see cref="ExtensionJwtTokenProvider"/>
-    /// adds channel_id (broadcaster or "all") and pubsub_perms.send (the targets) to this request's JWT. Limit: 100 per minute per channel.
+    /// adds channel_id (broadcaster or "all") and pubsub_perms.send (the targets) to this request's JWT. Limit: 100 per minute per
+    /// extension and channel; global broadcasts share one limit per extension.
     /// </summary>
     public Task SendExtensionPubSubMessageAsync(SendExtensionPubSubMessageRequest request, CancellationToken cancellationToken = default)
     {
@@ -87,7 +91,8 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
             _transport.SendAsync(HttpMethod.Post, "extensions/pubsub", jsonBody: body, authorization: ExtensionJwtOnly, cancellationToken: cancellationToken));
     }
 
-    /// <summary>App or user token. Lists live broadcasters that installed or activated the extension; updates lag by a few minutes.</summary>
+    /// <summary>App or user token. Lists live broadcasters that activated the extension's released version; updates lag by a few minutes. A page may
+    /// hold fewer entries than requested, or none, while more follow: read on until the cursor is empty.</summary>
     public Task<ExtensionLiveChannelsResponse> GetExtensionLiveChannelsAsync(GetExtensionLiveChannelsRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -107,7 +112,8 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
         }, cancellationToken);
     }
 
-    /// <summary>EBS JWT. Gets the extension's shared secrets. Secret content is a credential; never log it.</summary>
+    /// <summary>EBS JWT. Gets the extension's unexpired shared secrets, oldest first (HTTP 404 if there are none). Sign with the active secret that
+    /// expires last. Secret content is a credential; never log it.</summary>
     public Task<HelixPage<ExtensionSecretSet>> GetExtensionSecretsAsync(string extensionId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(extensionId);
@@ -116,8 +122,8 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
     }
 
     /// <summary>
-    /// EBS JWT. Creates a new shared secret that activates after <paramref name="delaySeconds"/> (minimum and Twitch default 300) and
-    /// takes the current secrets out of service. Not retried after ambiguous failures.
+    /// EBS JWT. Creates a new shared secret that activates after <paramref name="delaySeconds"/> (minimum and Twitch default 300).
+    /// Existing secrets expire 65 minutes after the new secret's ActiveAt. Returns them, oldest first, followed by the new one. Not retried after ambiguous failures.
     /// </summary>
     public Task<HelixPage<ExtensionSecretSet>> CreateExtensionSecretAsync(string extensionId, int? delaySeconds = null, CancellationToken cancellationToken = default)
     {
@@ -128,8 +134,9 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
     }
 
     /// <summary>
-    /// EBS JWT. Sends a chat message under the extension's name (requires Chat Capabilities). <see cref="ExtensionJwtTokenProvider"/> sets
-    /// this request's channel_id claim to <paramref name="broadcasterId"/>. Limit: 12 messages per minute per channel.
+    /// EBS JWT. Sends a chat message under the extension's name (requires Chat Capabilities and an extension
+    /// that is activated on the channel with chat allowed). <see cref="ExtensionJwtTokenProvider"/> sets
+    /// this request's channel_id claim to <paramref name="broadcasterId"/>. Limit: 12 messages per minute per channel, extension and version.
     /// </summary>
     public Task SendExtensionChatMessageAsync(string broadcasterId, SendExtensionChatMessageRequest request, CancellationToken cancellationToken = default)
     {
@@ -145,20 +152,24 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
     }
 
     /// <summary>EBS JWT with role, user_id and exp. Gets an extension; without a version, the released version (HTTP 404 if never released).
-    /// An unreleased version requires the JWT user to own the extension or be on the version's testing allowlist.</summary>
+    /// An unreleased version requires the JWT user to own the extension or be on the version's testing allowlist.
+    /// Rejected versions cannot be read, deprecated ones ignore the allowlist and deleted ones are returned only to the owner.</summary>
     public Task<HelixPage<TwitchExtension>> GetExtensionsAsync(string extensionId, string? extensionVersion = null, CancellationToken cancellationToken = default)
         => GetExtensionAsync("extensions", extensionId, extensionVersion, ExtensionJwtOnly, cancellationToken);
 
-    /// <summary>App or user token. Gets a released extension; without a version, the released version (HTTP 404 if none).</summary>
+    /// <summary>App or user token. Gets the released version of an extension (HTTP 404 if none). A version, if given, must be the currently
+    /// released one; Twitch answers HTTP 401 for any other, including earlier releases.</summary>
     public Task<HelixPage<TwitchExtension>> GetReleasedExtensionsAsync(string extensionId, string? extensionVersion = null, CancellationToken cancellationToken = default)
         => GetExtensionAsync("extensions/released", extensionId, extensionVersion, AppOrUserToken, cancellationToken);
 
-    /// <summary>App token whose client ID is the extension's. Lists products in ascending SKU order, optionally including disabled/expired ones.</summary>
+    /// <summary>App token whose client ID is the extension's. Lists products in ascending SKU order, optionally including expired ones.
+    /// Products in development are always included.</summary>
     public Task<HelixPage<ExtensionBitsProduct>> GetExtensionBitsProductsAsync(bool? shouldIncludeAll = null, CancellationToken cancellationToken = default)
         => _transport.SendAsync(HttpMethod.Get, BitsProductsPath, HelixJsonContext.Default.HelixPageExtensionBitsProduct,
             new HelixQuery().AddValue("should_include_all", shouldIncludeAll), authorization: ExtensionAppToken, cancellationToken: cancellationToken);
 
-    /// <summary>App token whose client ID is the extension's. Adds the product or replaces every field except the SKU.</summary>
+    /// <summary>App token whose client ID is the extension's. Adds the product or replaces every field except the SKU. Omitted
+    /// fields are reset, so an omitted expiration makes an expired product available again.</summary>
     public Task<HelixPage<ExtensionBitsProduct>> UpdateExtensionBitsProductAsync(UpdateExtensionBitsProductRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -168,7 +179,9 @@ public sealed class ExtensionsClient(TwitchHttpClient transport)
         ArgumentNullException.ThrowIfNull(request.Cost);
         if (request.Cost.Type != "bits") throw new ArgumentException("Cost type must be bits.", nameof(request));
         if (request.Cost.Amount is < 1 or > MaximumBitsProductAmount) throw new ArgumentOutOfRangeException(nameof(request), "Bits cost must be between 1 and 10000.");
-        HelixValidation.Text(request.DisplayName, MaximumBitsProductText, nameof(request));
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.DisplayName);
+        if (Encoding.UTF8.GetByteCount(request.DisplayName) > MaximumBitsProductText)
+            throw new ArgumentException("The display name may contain at most 255 bytes of UTF-8.", nameof(request));
         return _transport.SendAsync(HttpMethod.Put, BitsProductsPath, HelixJsonContext.Default.HelixPageExtensionBitsProduct,
             jsonBody: JsonSerializer.SerializeToUtf8Bytes(request, HelixJsonContext.Default.UpdateExtensionBitsProductRequest),
             authorization: ExtensionAppToken, cancellationToken: cancellationToken);

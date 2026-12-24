@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "retrievedOn": "2026-12-22",
+  "retrievedOn": "2026-12-24",
   "scope": "Official documentation snapshot; availability and authorization require individual review.",
   "fingerprintFormat": "markdown-section",
   "sources": [
     {
       "url": "https://dev.twitch.tv/docs/api/reference.md",
-      "sha256": "a82a8cdcd09107c37018b3a735c62305feca0f9c5b357072e51cfc94b2ffaaeb"
+      "sha256": "c5e6a697ea50d0d1cc921fbf3a6b1211b595daaba5b901cd82b1155024f76ed0"
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/ads.md",
@@ -58,7 +58,7 @@
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/extensions.md",
-      "sha256": "95c626ef7e30a5f7ab5a8edd5d1f54975544f21a5e22e4b5f66a9c03e55be9ba"
+      "sha256": "1bbc2fa63f4405c063cfc17da621ece81cc147f0ce2b9935bc79e7e233acbe5f"
     },
     {
       "url": "https://dev.twitch.tv/docs/api/reference/games.md",
@@ -6551,7 +6551,7 @@
       "method": "GET",
       "path": "bits/extensions",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#get-extension-bits-products",
-      "documentationFingerprint": "6d9216f50ad8fc93664199eba80f2ca0f45e6a8bd4dfa7eb61efe8d06cd5a5eb",
+      "documentationFingerprint": "f561df374374f2a9b89697650fb105e7c49f667941155e79600800b8bed7dbb7",
       "scopeCandidates": [],
       "query": [
         {
@@ -6631,7 +6631,7 @@
       "method": "PUT",
       "path": "bits/extensions",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#update-extension-bits-product",
-      "documentationFingerprint": "1cc6dae4b728f845b29d96ddf4a49d74d5f3f4cce76ad845fcfefe195b03e071",
+      "documentationFingerprint": "8654e7047b4a93cba9f94f05f68c98564c717ce424a21d8956df6e9734f588e4",
       "scopeCandidates": [],
       "query": [],
       "requestBody": [
@@ -6752,7 +6752,7 @@
       "method": "GET",
       "path": "extensions",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#get-extensions",
-      "documentationFingerprint": "c4f6e66cd9385b6754fa996b19dd55ae35d116a86e4aca2b4a000da165e61bbb",
+      "documentationFingerprint": "896462b278255841460cd3b186494f413787970fe53968cefb82401cea0e98c0",
       "scopeCandidates": [],
       "query": [
         {
@@ -7051,7 +7051,7 @@
       "method": "POST",
       "path": "extensions/chat",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#send-extension-chat-message",
-      "documentationFingerprint": "17219d854b2323b27b641d4bb6d040df6bc666e91e866a2a087bb7e62145b9c0",
+      "documentationFingerprint": "7303c70e84e64c7cbe08937547be6acb9ecd31e166d83191cb52da422cc5b6e8",
       "scopeCandidates": [],
       "query": [
         {
@@ -7102,7 +7102,7 @@
       "method": "GET",
       "path": "extensions/configurations",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#get-extension-configuration-segment",
-      "documentationFingerprint": "c19a105f41c1a31c3b5c510715b4660c301a21b3495aff00de4d9717a8360678",
+      "documentationFingerprint": "e716217893b550fba321719d9bbe8a50c8f30c91e734e2af2bcb13aa87756ef2",
       "scopeCandidates": [],
       "query": [
         {
@@ -7172,7 +7172,7 @@
       "method": "PUT",
       "path": "extensions/configurations",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#set-extension-configuration-segment",
-      "documentationFingerprint": "ed38def869333ae64e52a0cbc056ef48c4bb0189c51b030b480d2d48c132acfb",
+      "documentationFingerprint": "e7850e6056fecfb39ff7eed3d487b64b7320429e1d1bcb9840937e5fcba69535",
       "scopeCandidates": [],
       "query": [],
       "requestBody": [
@@ -7228,7 +7228,7 @@
       "method": "GET",
       "path": "extensions/jwt/secrets",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#get-extension-secrets",
-      "documentationFingerprint": "1b063d5077d494bf6f623420a7ce5eb5498d5e22fbdffba6acf08a3da4a0d93a",
+      "documentationFingerprint": "8e3fb7dee21efd544087fe67ea654fb87f9c9bb1550d89d82a4cf636aefccf98",
       "scopeCandidates": [],
       "query": [
         {
@@ -7291,7 +7291,7 @@
       "method": "POST",
       "path": "extensions/jwt/secrets",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#create-extension-secret",
-      "documentationFingerprint": "f91a59188b7f2f4ad28bd249a5dc3059d57f2a6edb37c5f4817f0384282c1baa",
+      "documentationFingerprint": "9650927689e0bca9230313ab13de13790739ba3fc03b20d77042c2a785977dc6",
       "scopeCandidates": [],
       "query": [
         {
@@ -7360,7 +7360,7 @@
       "method": "GET",
       "path": "extensions/live",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#get-extension-live-channels",
-      "documentationFingerprint": "248ffb3bf5d847cd5ea058d768d472de107b84fb2f258e1a3cbf8206595daa05",
+      "documentationFingerprint": "5b06ea5bd2b6a71058bd134698c917fbcb20eef45bf240f982d23e98e341719a",
       "scopeCandidates": [],
       "query": [
         {
@@ -7440,7 +7440,7 @@
       "method": "POST",
       "path": "extensions/pubsub",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#send-extension-pubsub-message",
-      "documentationFingerprint": "b94ff68a45359b8c2eac0843c28be6e21fb7c8693a98e40084303009df9f3c09",
+      "documentationFingerprint": "fb945d429c61190e36eb667f9b7d3a602e5fa1e3f993c86c703cd3782acffe29",
       "scopeCandidates": [],
       "query": [],
       "requestBody": [
@@ -7490,7 +7490,7 @@
       "method": "GET",
       "path": "extensions/released",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#get-released-extensions",
-      "documentationFingerprint": "512a9d549c8304051525570d6df976cbc06bd01d05f65251a691df1ee41b5d95",
+      "documentationFingerprint": "6293eb14b06e88fdb1e79a60933ab52a34f88dc9e7281bab29983e9671b3265b",
       "scopeCandidates": [],
       "query": [
         {
@@ -7789,7 +7789,7 @@
       "method": "PUT",
       "path": "extensions/required_configuration",
       "source": "https://dev.twitch.tv/docs/api/reference/extensions#set-extension-required-configuration",
-      "documentationFingerprint": "8b27b5b7a351c3711dacf6dcbe38bd3ba6e3bed4dc7b5b0c4c531428b8498f55",
+      "documentationFingerprint": "af116fa51dac78e05a4e8d52669c9a3978f59afa6c90aa83581b2b733d440a70",
       "scopeCandidates": [],
       "query": [
         {

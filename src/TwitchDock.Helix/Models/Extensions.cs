@@ -16,31 +16,32 @@ public static class ExtensionConfigurationSegmentTypes
 public sealed class GetExtensionConfigurationSegmentsRequest
 {
     public required string ExtensionId { get; init; }
-    /// <summary>One or more of broadcaster, developer and global. Twitch ignores duplicates and answers in request order.</summary>
+    /// <summary>One or more of broadcaster, developer and global. Twitch answers in request order and repeats duplicates.</summary>
     public IReadOnlyList<string> Segments { get; init => field = value ?? []; } = [];
-    /// <summary>Required when broadcaster or developer is requested; omitted when only global is requested.</summary>
+    /// <summary>Required when broadcaster or developer is requested; Twitch ignores it for the global segment.</summary>
     public string? BroadcasterId { get; init; }
 }
 
 public sealed class ExtensionConfigurationSegment
 {
     public required string Segment { get; init; }
-    /// <summary>Present only for broadcaster and developer segments.</summary>
+    /// <summary>Empty (or null when Twitch omits it) for the global segment.</summary>
     public string? BroadcasterId { get; init; }
     /// <summary>Plain text or a string-encoded JSON object.</summary>
     public string Content { get; init => field = value ?? ""; } = "";
     public string Version { get; init => field = value ?? ""; } = "";
 }
 
-/// <summary>Null fields are omitted. Content is limited to 5 KB of UTF-8.</summary>
+/// <summary>Replaces the whole segment. Null fields are omitted. Content is limited to 5 KB of UTF-8.</summary>
 public sealed class SetExtensionConfigurationSegmentRequest
 {
     public required string ExtensionId { get; init; }
     public required string Segment { get; init; }
     /// <summary>Required for broadcaster and developer segments; must be null for global.</summary>
     public string? BroadcasterId { get; init; }
+    /// <summary>When null, Twitch sets the content to an empty string.</summary>
     public string? Content { get; init; }
-    /// <summary>When null, Twitch updates the latest segment definition.</summary>
+    /// <summary>When null, Twitch saves the segment with an empty version.</summary>
     public string? Version { get; init; }
 }
 
@@ -57,6 +58,8 @@ public static class ExtensionPubSubTargets
     public const string Broadcast = "broadcast";
     public const string Global = "global";
 
+    /// <summary>Addresses one viewer. Pass the viewer's opaque user ID, not the Twitch user ID: the <c>opaque_user_id</c> claim of the
+    /// viewer's JWT, which the extension helper also passes to <c>onAuthorized</c> as <c>userId</c>.</summary>
     public static string Whisper(string userId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
@@ -66,7 +69,7 @@ public static class ExtensionPubSubTargets
 
 public sealed class SendExtensionPubSubMessageRequest
 {
-    /// <summary>broadcast, global or whisper-&lt;user-id&gt;. broadcast and global are mutually exclusive; global requires IsGlobalBroadcast.</summary>
+    /// <summary>broadcast, global or whisper-&lt;opaque-user-id&gt;. broadcast and global are mutually exclusive; global requires IsGlobalBroadcast.</summary>
     public IReadOnlyList<string> Target { get; init => field = value ?? []; } = [];
     /// <summary>Required unless IsGlobalBroadcast is true, in which case it must be null.</summary>
     public string? BroadcasterId { get; init; }
@@ -94,8 +97,10 @@ public sealed class ExtensionLiveChannelsResponse
 public sealed class ExtensionLiveChannel
 {
     public required string BroadcasterId { get; init; }
+    /// <summary>May be empty when the broadcaster's information is not available.</summary>
     public required string BroadcasterName { get; init; }
     public string GameName { get; init => field = value ?? ""; } = "";
+    /// <summary>May be empty when the category cannot be identified.</summary>
     public string GameId { get; init => field = value ?? ""; } = "";
     /// <summary>May be empty.</summary>
     public string Title { get; init => field = value ?? ""; } = "";
@@ -104,6 +109,7 @@ public sealed class ExtensionLiveChannel
 public sealed class ExtensionSecretSet
 {
     public int FormatVersion { get; init; }
+    /// <summary>Unexpired secrets, oldest first.</summary>
     public IReadOnlyList<ExtensionSharedSecret> Secrets { get; init => field = value ?? []; } = [];
 }
 
@@ -132,6 +138,8 @@ public sealed class TwitchExtension
 {
     public required string AuthorName { get; init; }
     public bool BitsEnabled { get; init; }
+    /// <summary>Get Extensions: whether the JWT's user can install this version. Get Released Extensions: whether broadcasters can install it
+    /// without being on a streamer allowlist.</summary>
     public bool CanInstall { get; init; }
     /// <summary>hosted, custom or none.</summary>
     public required string ConfigurationLocation { get; init; }
@@ -139,14 +147,15 @@ public sealed class TwitchExtension
     public string EulaTosUrl { get; init => field = value ?? ""; } = "";
     public bool HasChatSupport { get; init; }
     public string IconUrl { get; init => field = value ?? ""; } = "";
-    /// <summary>Icon URLs keyed by size, for example 24x24.</summary>
+    /// <summary>Icon URLs keyed by size: 24x24, 100x100 and 300x200, each only if uploaded.</summary>
     public IReadOnlyDictionary<string, string> IconUrls { get; init => field = value ?? new Dictionary<string, string>(); } = new Dictionary<string, string>();
     public required string Id { get; init; }
     public required string Name { get; init; }
     public string PrivacyPolicyUrl { get; init => field = value ?? ""; } = "";
     public bool RequestIdentityLink { get; init; }
     public IReadOnlyList<string> ScreenshotUrls { get; init => field = value ?? []; } = [];
-    /// <summary>Approved, AssetsUploaded, Deleted, Deprecated, InReview, InTest, PendingAction, Rejected or Released.</summary>
+    /// <summary>Approved, "Assets Uploaded", Deleted, Deprecated, "In Review", "Pending Action", Rejected, Released or Testing (local test).
+    /// Kept as a string to tolerate new values.</summary>
     public required string State { get; init; }
     /// <summary>none or optional.</summary>
     public required string SubscriptionsSupportLevel { get; init; }
@@ -167,7 +176,7 @@ public sealed class ExtensionViews
     public ExtensionVideoOverlayView? VideoOverlay { get; init; }
     public ExtensionComponentView? Component { get; init; }
     public ExtensionConfigView? Config { get; init; }
-    /// <summary>The view shown to broadcasters in the Live module of the dashboard, for actions taken while the extension is active.</summary>
+    /// <summary>The view shown to broadcasters in a pop-out window from the extension's Quick Action in the Creator Dashboard.</summary>
     public ExtensionConfigView? LiveConfig { get; init; }
 }
 
@@ -201,7 +210,7 @@ public sealed class ExtensionComponentView
     public bool Autoscale { get; init; }
     /// <summary>Ignored by Twitch when Autoscale is false.</summary>
     public int ScalePixels { get; init; }
-    /// <summary>Percent (1–100) of the maximum video component height.</summary>
+    /// <summary>Percent of the maximum video component height, multiplied by 100: 100 to 10000, so 5333 means 53.33%.</summary>
     public int TargetHeight { get; init; }
     /// <summary>Deprecated by Twitch; use <see cref="TargetHeight"/>. Null when Twitch omits it.</summary>
     public decimal? Size { get; init; }
@@ -221,6 +230,8 @@ public sealed class ExtensionConfigView
 public sealed class ExtensionBitsProduct
 {
     public required string Sku { get; init; }
+    /// <summary>Null when the product has no required amount: Get Extension Bits Products documents this field as nullable.
+    /// Check for null although the type does not say so.</summary>
     public required ExtensionProductCost Cost { get; init; }
     public bool InDevelopment { get; init; }
     public required string DisplayName { get; init; }
@@ -230,16 +241,16 @@ public sealed class ExtensionBitsProduct
     public bool IsBroadcast { get; init; }
 }
 
-/// <summary>Adds or replaces the product with this SKU. Null optional fields are omitted so Twitch applies its defaults.</summary>
+/// <summary>Adds or replaces the product with this SKU. Null optional fields are omitted and Twitch resets them to their defaults.</summary>
 public sealed class UpdateExtensionBitsProductRequest
 {
     /// <summary>1–255 characters: ASCII letters, digits, '-', '_' and '.'. Cannot be changed later.</summary>
     public required string Sku { get; init; }
     public required ExtensionBitsProductCost Cost { get; init; }
-    /// <summary>At most 255 characters.</summary>
+    /// <summary>At most 255 bytes of UTF-8.</summary>
     public required string DisplayName { get; init; }
     public bool? InDevelopment { get; init; }
-    /// <summary>Null means the product does not expire; a past date disables it.</summary>
+    /// <summary>Null removes any existing expiration, so the product does not expire; a past date disables it.</summary>
     public DateTimeOffset? Expiration { get; init; }
     public bool? IsBroadcast { get; init; }
 }

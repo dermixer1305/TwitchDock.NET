@@ -4,6 +4,14 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 ## Unreleased
 
+Follows Twitch's corrected Extensions reference of 2026-12-23 ([Twitch changelog](https://dev.twitch.tv/docs/change-log/)). All twelve Extensions endpoints were reviewed; no public members changed.
+
+- **Fix:** `UpdateExtensionBitsProductAsync` limits `DisplayName` to 255 bytes of UTF-8 instead of 255 characters, as Twitch does. Names with many non-ASCII characters are now rejected locally instead of by Twitch.
+- `GetExtensionConfigurationSegmentsAsync` accepts a `BroadcasterId` when only the global segment is requested; Twitch ignores it. `SetExtensionConfigurationSegmentAsync` still rejects it.
+- Documentation: `ExtensionPubSubTargets.Whisper` needs the viewer's **opaque** user ID; `TwitchExtension.State` values are `Assets Uploaded`, `In Review`, `Pending Action` and `Testing` (previously documented without spaces and as `InTest`); `ExtensionComponentView.TargetHeight` runs from 100 to 10000; `ExtensionBitsProduct.Cost` can be null; segment and Bits product updates reset omitted fields; existing secrets expire 65 minutes after a new one becomes active.
+
+## 1.0.0-rc.8 (2026-12-22)
+
 Follows the Twitch documentation changes up to 2026-12-22 ([Twitch changelog](https://dev.twitch.tv/docs/change-log/)). No members were removed.
 
 **Added:**

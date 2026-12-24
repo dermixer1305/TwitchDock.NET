@@ -42,7 +42,7 @@ public static class ExtensionJwt
 
     /// <summary>
     /// Creates a token for Send Extension PubSub Message. <paramref name="channelId"/> is a channel ID with targets such as
-    /// <c>broadcast</c> or <c>whisper-&lt;user-id&gt;</c>, or <see cref="AllChannels"/> with the single target <c>global</c>.
+    /// <c>broadcast</c> or <c>whisper-&lt;opaque-user-id&gt;</c>, or <see cref="AllChannels"/> with the single target <c>global</c>.
     /// The targets become <c>pubsub_perms.send</c>.
     /// </summary>
     public static string CreateForPubSub(ExtensionSecret secret, string ownerUserId, string channelId, IEnumerable<string> sendTargets, TimeSpan? lifetime = null, TimeProvider? timeProvider = null)
@@ -103,7 +103,7 @@ internal static class ExtensionPubSubTargetRules
         {
             if (target is "broadcast" or "global") continue;
             if (target is null || !target.StartsWith(WhisperPrefix, StringComparison.Ordinal) || target.Length == WhisperPrefix.Length || target.Any(char.IsWhiteSpace))
-                throw new ArgumentException("PubSub targets must be broadcast, global or whisper-<user-id>.", parameter);
+                throw new ArgumentException("PubSub targets must be broadcast, global or whisper-<opaque-user-id>.", parameter);
         }
         var distinct = targets.Distinct(StringComparer.Ordinal).ToArray();
         if (global && (distinct.Length != 1 || distinct[0] != "global"))
