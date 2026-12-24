@@ -8,7 +8,7 @@ Never include access tokens, refresh tokens, client secrets, webhook secrets, ex
 
 ## Supported versions
 
-Only the latest release receives fixes. The current version is the 1.0.0-rc.7 release candidate. Selected authentication, Helix and chat flows have been verified against Twitch; broader live verification remains outstanding ([report](docs/live-verification.md)). No independent security audit has been performed.
+Only the latest release receives fixes. Selected authentication, Helix, EventSub, webhook and chat flows have been verified against Twitch; the [report](docs/live-verification.md) lists what has not. No independent security audit has been performed.
 
 ## What the SDK does for you
 
@@ -23,7 +23,7 @@ Only the latest release receives fixes. The current version is the 1.0.0-rc.7 re
 - **Webhook replay and header confusion.** Deduplication covers the freshness window, and the unsigned message-type header must agree with the signed body.
 - **Authorization preflight.** Known token kind, client ID, user and scopes are checked before a request is sent, which avoids sending tokens to operations they cannot authorize.
 - **Token file.** `FileTokenStore` replaces its file atomically, creates it readable and writable only by the current user on Linux and macOS (inside a user-only directory), bounds its size to 64 KiB and never includes token values in `ToString()`. It does **not** encrypt the file.
-- **Logging.** The SDK logs no request or response bodies and no credentials; IRC connection failures are logged with their reason only.
+- **Logging.** The SDK logs no request or response bodies and no credentials, and clients registered with `AddTwitchDock` hide the `Authorization` header from the HTTP trace logs of .NET; IRC connection failures are logged with their reason only.
 - **Release integrity.** Packages are built and published only by the release workflow (version tags and package changes merged into `main`) after the full test matrix. nuget.org publication uses trusted publishing (short-lived OIDC keys, no stored API key) behind a protected environment, the `TwitchDock.*` prefix is reserved and verified on nuget.org, GitHub Actions are pinned to commit SHAs, and every GitHub release lists SHA-256 checksums. The libraries have no third-party runtime dependencies besides Microsoft.Extensions packages.
 
 ## What you must do

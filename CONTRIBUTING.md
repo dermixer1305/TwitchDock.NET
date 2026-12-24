@@ -29,7 +29,7 @@ No access tokens, refresh tokens, client secrets, webhook secrets, extension sec
 - Validate documented limits locally before sending; leave server-side facts (roles, grants, ownership) to Twitch.
 - Types that hold credentials redact them in `ToString()`.
 - Add no third-party dependencies. Keep classes small and focused; group by API area.
-- Public API members should carry XML documentation where the name alone is not enough.
+- Every public type and member needs an English XML `<summary>` that explains it on hover; the build fails without one (CS1591).
 
 ## Definition of done for an API
 
@@ -54,7 +54,7 @@ Beta and deprecated APIs are marked as such in docs and code. Never mark partial
 5. Update its entry in `docs/api/coverage.json`: `status: complete`, the availability and (for Helix) authorization review, and `evidence` paths under `src/`, `tests/` and `docs/`.
 6. Run `pwsh ./tools/Test-ApiCoverage.ps1 -RequireComplete`, regenerate the report with `pwsh ./tools/New-CoverageReport.ps1` and commit `docs/coverage.md` with the change.
 
-Inventory refreshes are reviewed like API changes, not accepted blindly: a changed Helix section resets its entry to needs-review, and removed entries stop the importer. After a refresh, run `pwsh ./tools/Update-ScopeConstants.ps1` to regenerate `TwitchScopes` from the official scope table; do not maintain a hand-written list of scope prefixes.
+Inventory refreshes are reviewed like API changes, not accepted blindly: a changed Helix section resets its entry to needs-review, and removed entries stop the importer. After a refresh, run `pwsh ./tools/Update-ScopeConstants.ps1` to regenerate `TwitchScopes` from the official scope table (its summaries come from `docs/api/scope-summaries.json`); do not maintain a hand-written list of scope prefixes.
 
 ## Public API changes
 

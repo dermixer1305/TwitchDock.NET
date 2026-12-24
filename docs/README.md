@@ -1,6 +1,6 @@
 # TwitchDock documentation
 
-Version 1.0.0-rc.7. Start with the [quickstart](quickstart.md), then pick the reference for the API group you need. Every reference lists the methods, parameters, authorization rules, errors and an example, reviewed against the pinned official Twitch documentation of 2026-11-25.
+Version 1.0.0. Start with the [quickstart](quickstart.md), then pick the reference for the API group you need. Every reference lists the methods, parameters, authorization rules, errors and an example, reviewed against the pinned official Twitch documentation of 2026-12-24.
 
 ## Getting started
 
@@ -60,7 +60,7 @@ Version 1.0.0-rc.7. Start with the [quickstart](quickstart.md), then pick the re
 - [Architecture](architecture.md): modules, conventions, JSON defaults, EventSub semantics, native AOT, API snapshots
 - [Testing](testing.md): unit, contract, integration (Twitch CLI), package smoke, native AOT, public API snapshots, coverage validation
 - [API coverage](coverage.md): every Helix endpoint and EventSub type with status, availability and evidence (generated from [api/coverage.json](api/coverage.json))
-- [Progress](progress.md) and [roadmap](roadmap.md): verified state of the release candidate and what remains before 1.0.0
-- [Releases](releases.md): versioning, RC to 1.0.0 checklist, publishing, maintenance
+- [Progress](progress.md) and [roadmap](roadmap.md): verified state and what comes next
+- [Releases](releases.md): versioning, live verification status, publishing, maintenance
 - [Project plan](project-plan.md) (original goals, in German)
 - [Changelog](../CHANGELOG.md), [contributing](../CONTRIBUTING.md), [security](../SECURITY.md)

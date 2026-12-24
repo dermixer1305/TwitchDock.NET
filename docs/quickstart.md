@@ -4,11 +4,11 @@ This page gets you from zero to API calls, chat and EventSub. The [documentation
 
 ## Install
 
-The packages are on [nuget.org](https://www.nuget.org/packages/TwitchDock.DependencyInjection). Use `--prerelease` (or `--version 1.0.0-rc.7`) while 1.0.0 is a release candidate:
+The packages are on [nuget.org](https://www.nuget.org/packages/TwitchDock.DependencyInjection). Add the one that brings in all modules:
 
 ```sh
 dotnet new console -n MyFirstBot -f net10.0
-dotnet add MyFirstBot package TwitchDock.DependencyInjection --prerelease
+dotnet add MyFirstBot package TwitchDock.DependencyInjection
 ```
 
 `TwitchDock.DependencyInjection` pulls in the other modules: `TwitchDock.Core`, `TwitchDock.Authentication`, `TwitchDock.Helix`, `TwitchDock.EventSub` and `TwitchDock.Chat`. Building from source needs the .NET 10 SDK; consumers can target net8.0 or net10.0.

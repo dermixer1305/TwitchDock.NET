@@ -1,6 +1,6 @@
 # Implementation progress (2026-12-24)
 
-TwitchDock.NET is at **1.0.0-rc.7**. Every API in the pinned official documentation meets the definition of done. Selected real-credential tests passed and the public GitHub repository is configured. The packages are published on nuget.org. Broader live verification remains before 1.0.0. The original goals are in the [project plan](project-plan.md); next steps are in the [roadmap](roadmap.md).
+TwitchDock.NET is at **1.0.0**. Every API in the pinned official documentation meets the definition of done and is exercised by the [acceptance suite](testing.md#acceptance-suite) against a local Twitch. Selected tests with real credentials passed; [what has not been seen live](releases.md#live-verification-status) is listed openly. The original goals are in the [project plan](project-plan.md); next steps are in the [roadmap](roadmap.md).
 
 ## Coverage
 
@@ -26,19 +26,25 @@ In December 2026 Twitch added three custom Power-up endpoints and the `channel:m
 - **EventSub**: typed factories and events for all 83 type/versions, registry, router, `TryReadEvent`, WebSocket client with migration, reconnect and optional loopback endpoint, webhook verifier and handler, batching for `drop.entitlement.grant`.
 - **Chat**: `TwitchChatClient` over EventSub + Helix; IRC transport (`TwitchIrcClient`, IRCv3 parser, typed views, router, rate limiters, WebSocket/TCP connections).
 - **DependencyInjection**: `AddTwitchDock`, `AddTwitchTokenValidation` (hosted, bounded transient retries), `AddTwitchIrc`.
+- **XML documentation**: an English summary on every public type and member, enforced by the build (CS1591) and by a test.
 - **Samples**: quickstart console app, EventSub chat bot, ASP.NET Core webhook host.
 
 ## Verified locally
 
-On Windows with .NET SDK 10.0.401 (runtimes 8.0 and 10.0):
+On Linux on 2026-12-24, with `tools/Test-Release.ps1` (runtimes 8.0 and 10.0):
 
 - `dotnet build TwitchDock.slnx -c Release`: 0 warnings, 0 errors (libraries, samples and tests; warnings are errors, AOT analyzers enabled).
-- Unit and contract tests: 984 passed on net8.0 and 984 on net10.0 (2026-12-24, on Linux).
+- Unit and contract tests: 992 passed on each framework.
+- Acceptance suite: 411 passed on net8.0 and 577 on net10.0, including the comparison of all 83 EventSub types with the downloaded reference (net10.0 only).
 - Integration tests against Twitch CLI 1.1.24: all 4 passed on each framework (mock API, mock EventSub WebSocket with reconnect, signed webhooks for every CLI-supported type, callback verification).
-- `dotnet pack`: six `1.0.0-rc.7` packages with icon, per-package descriptions and the README. The package smoke test passed on net8.0 and net10.0 with JSON reflection disabled; native AOT smoke runs execute in CI (linux-x64) and passed locally as win-x64 executables for rc.1.
+- `dotnet pack`: six `1.0.0` packages with icon, per-package descriptions, XML documentation and the README. The package smoke test passed on net8.0 and net10.0 with JSON reflection disabled, and as native linux-x64 executables.
+- `tools/Test-ApiCoverage.ps1 -RequireComplete` passes.
+
+On Windows for the release candidates:
+
 - The webhook host sample answered the Twitch CLI's `verify-subscription` challenge, routed `stream.online` and `channel.follow` v2, and rejected a delivery signed with another secret (403).
 - The snippets in the README, quickstart, authentication and EventSub docs compile against the current API.
-- `tools/Test-ApiCoverage.ps1 -RequireComplete` passes on Windows PowerShell 5.1.
+- `tools/Test-ApiCoverage.ps1 -RequireComplete` passed on Windows PowerShell 5.1, and native AOT as win-x64 executables.
 
 CI defines these checks on Ubuntu and Windows (`.github/workflows/ci.yml`), plus native AOT on linux-x64 and a daily `api-drift` workflow. The GitHub release (from a version tag or a package change merged into `main`) requires the complete CI workflow to pass. Check [GitHub Actions](https://github.com/dermixer1305/TwitchDock.NET/actions) for the status of a particular commit.
 
@@ -46,9 +52,12 @@ Selected real Twitch checks passed: 5 automated live tests on each target framew
 
 ## Not verified yet
 
-- **Broader live Twitch API coverage**: restricted APIs, further OAuth/OIDC flows, refresh rotation, IRC, public webhooks, conduits and reconnect/revocation scenarios remain. CLI mocks lag behind some fields, scopes and versions.
+- **Broader live Twitch API coverage**: restricted APIs, the authorization code, implicit and OpenID Connect flows, conduits, and reconnects and revocations started by Twitch. The [live check](live-verification.md#check-it-with-your-own-channel) covers sign-in, reading, subscriptions and chat, but has not been run against the real services yet.
 - **Interactive chat sample**: builds; its new end-to-end onboarding has not been separately live tested. The underlying device login and chat operations were verified by a local harness.
-- **NuGet publication**: all six packages are published on [nuget.org](https://www.nuget.org/profiles/DerMixer1305) through trusted publishing ([setup](releases.md#nugetorg-publication)). The `TwitchDock.*` ID prefix is reserved for the maintainer's account, so the packages show as verified and nobody else can publish under that prefix.
+
+## Publication
+
+All six packages are published on [nuget.org](https://www.nuget.org/profiles/DerMixer1305) through trusted publishing ([setup](releases.md#nugetorg-publication)). The `TwitchDock.*` ID prefix is reserved for the maintainer's account, so the packages show as verified and nobody else can publish under that prefix.
 
 ## Known limitations
 
