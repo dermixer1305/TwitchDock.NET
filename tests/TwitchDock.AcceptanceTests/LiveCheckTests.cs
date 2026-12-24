@@ -17,8 +17,8 @@ public sealed class LiveCheckTests
         var results = await twitch.RunAsync();
 
         Assert.DoesNotContain(results, r => r.Outcome == LiveOutcome.Failed);
-        // Polls need an affiliate; Twitch refuses them on a small channel, which is not a defect.
-        Assert.Equal(["Get Polls", "channel.poll.begin@1", "channel.poll.end@1", "channel.poll.progress@1"],
+        // The local Twitch refuses these like the real one refuses custom rewards to a channel that is no affiliate, which is not a defect.
+        Assert.Equal(["Get Custom Rewards", "channel.poll.begin@1", "channel.poll.end@1", "channel.poll.progress@1"],
             results.Where(r => r.Outcome == LiveOutcome.Declined).Select(r => r.Name).Order(StringComparer.Ordinal));
         Assert.Equal(EventSubFixtures.Subscriptions.Where(s => s.Subscription.Transports.HasFlag(EventSubTransports.WebSocket)).Select(s => s.Subscription.ToString()).Distinct().Order(StringComparer.Ordinal),
             results.Where(r => r.Area == "EventSub" && r.Name.Contains('@', StringComparison.Ordinal)).Select(r => r.Name).Order(StringComparer.Ordinal));
@@ -59,7 +59,7 @@ public sealed class LiveCheckTests
         public ConcurrentQueue<string> Output { get; } = new();
         public ConcurrentDictionary<string, bool> SeenTokens { get; } = new();
         public IEnumerable<string> Tokens => SeenTokens.Keys;
-        public Func<string, int?> Refuse { get; set; } = id => id == "get-polls" ? 403 : null;
+        public Func<string, int?> Refuse { get; set; } = id => id == "get-custom-reward" ? 403 : null;
         public bool LosesEvents { get; set; }
 
         public static async Task<LocalTwitch> StartAsync()

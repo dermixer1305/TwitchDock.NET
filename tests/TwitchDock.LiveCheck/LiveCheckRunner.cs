@@ -265,7 +265,7 @@ public sealed class LiveCheckRunner(HttpClient http, LiveCheckOptions options, A
     private async Task CheckAsync(string area, string name, Func<Task<string>> check)
     {
         try { Add(area, name, LiveOutcome.Passed, await check()); }
-        // Twitch refuses what the account is not eligible for, such as polls without being an affiliate. HTTP 400 would mean that the request is wrong.
+        // Twitch refuses what the account is not eligible for, such as custom rewards without being an affiliate, and answers 404 when a channel has no schedule or video. HTTP 400 would mean that the request is wrong.
         catch (TwitchApiException ex) when ((int?)ex.StatusCode is 403 or 404 or 409 or 410 || ex.StatusCode is not null && ex.Message.Contains("affiliate", StringComparison.OrdinalIgnoreCase)) { Add(area, name, LiveOutcome.Declined, $"HTTP {(int)ex.StatusCode!}: {ex.Message}"); }
         catch (TwitchAuthorizationException ex) { Add(area, name, LiveOutcome.Declined, $"{ex.Message} {string.Join(", ", ex.MissingScopes.Concat(ex.RequiredAnyOfScopes))}"); }
         catch (Exception ex) when (ex is not OperationCanceledException || !_cancellation.IsCancellationRequested) { Add(area, name, LiveOutcome.Failed, $"{ex.GetType().Name}: {ex.Message}"); }

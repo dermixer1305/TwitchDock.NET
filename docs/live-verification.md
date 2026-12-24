@@ -21,16 +21,30 @@ The program asks for the client ID (or reads `TWITCH_CLIENT_ID`), and for the cl
 | Result | Meaning |
 | --- | --- |
 | Passed | Twitch accepted the request and the SDK understood the answer |
-| Declined | Twitch refuses this for your account, for example polls or Channel Points without affiliate status. The line shows Twitch's reason |
+| Declined | Twitch refuses this for your account, for example custom rewards without affiliate status, or there is nothing to read, for example no schedule. The line shows Twitch's reason |
 | Failed | Worth an [issue](https://github.com/dermixer1305/TwitchDock.NET/issues); attach the line from the report |
 
 `live-check-report.md` holds the results without names, IDs and credentials. The permissions you grant are read-only except for chat, `channel:moderate` and `moderator:manage:automod`, which Twitch requires for ban and AutoMod events; the program uses them only to subscribe.
 
 With `--listen` it keeps running and prints every event that arrives. Follow the channel with a second account, change the stream title, raid it or go live to see real events. A real subscription or cheer costs money and is not needed: "Passed" for `channel.subscribe@1` shows that Twitch will deliver it, and the [acceptance suite](testing.md#acceptance-suite) reads Twitch's own example of every event.
 
-The program itself is tested against a local Twitch. **It has not been run with a real channel yet**; the results below come from other checks.
+The program itself is tested against a local Twitch.
 
-### 2026-12-24: 1.0.0 before the release
+### 2026-12-24: live check with a small channel (1.0.0 before the release)
+
+The live check above, on Linux with .NET 10, a Confidential app without its secret and the channel of the maintainer: **133 passed, 4 declined, 0 failed**.
+
+| Check | Result |
+| --- | --- |
+| Device login with 43 scopes, token validation, revocation at the end | Passed |
+| 49 Helix reads with a user token, among them followers, chatters, moderators, bans, subscriptions, Bits, polls, predictions, ads and Hype Train | 46 passed, 3 declined |
+| All 78 EventSub types that work over WebSocket, including follows, subscriptions, gift subscriptions, Bits and raids | Passed: Twitch enabled every subscription in one session |
+| A message sent through Helix came back over EventSub and IRC, one sent through IRC came back over EventSub | Passed |
+| Refresh after HTTP 401 | Declined: Twitch requires the client secret of a Confidential app (`missing_client_secret`) |
+
+The declined reads are Get Custom Rewards (needs affiliate or partner status), Get Channel Stream Schedule and Get Stream Markers (the channel has no schedule and no video). No event other than chat messages was triggered. Reads that returned an empty list show that Twitch accepts the request, not that the items are read correctly.
+
+### 2026-12-24: checks without credentials (1.0.0 before the release)
 
 The checks of `LiveTwitchTests` that need no credentials, on Linux: 4 passed on .NET 8 and 4 on .NET 10. They receive the welcome of a real EventSub WebSocket session, read the public iCalendar, fetch and parse the OpenID signing keys, and map the errors for invalid credentials and tokens. The fifth check (Helix reads with an app token) was skipped because it needs the credentials of an app; it last passed on 2026-10-09.
 
@@ -93,7 +107,7 @@ A receiver like [samples/TwitchDock.WebhookHost](../samples/TwitchDock.WebhookHo
 
 Retries after failed deliveries, revocation and duplicate redelivery were not exercised.
 
-**Not yet live verified:** all endpoint groups, privileged/paid/account-restricted operations, authorization-code and implicit flows, complete OIDC login, token refresh triggered by HTTP 401 during a running session, hourly validation over an extended session, webhook retries and revocations, conduit shards, Twitch-initiated WebSocket session migration and revocation events. Fixture and local CLI coverage do not replace these checks. See the [release checklist](releases.md).
+**Not yet live verified:** Helix writes other than sending chat, privileged/paid/account-restricted operations, delivery of real events other than chat messages and channel updates, authorization-code and implicit flows, complete OIDC login, token refresh triggered by HTTP 401 during a running session, hourly validation over an extended session, webhook retries and revocations, conduit shards, Twitch-initiated WebSocket session migration and revocation events. Fixture and local CLI coverage do not replace these checks. See the [release checklist](releases.md).
 
 ## Deutsch
 
@@ -116,18 +130,20 @@ Das Programm fragt nach der Client-ID (oder liest `TWITCH_CLIENT_ID`) und bei ei
 | Ergebnis | Bedeutung |
 | --- | --- |
 | Passed | Twitch hat die Anfrage angenommen und das SDK hat die Antwort verstanden |
-| Declined | Twitch lehnt das für dein Konto ab, zum Beispiel Umfragen oder Kanalpunkte ohne Affiliate-Status. Die Zeile nennt den Grund von Twitch |
+| Declined | Twitch lehnt das für dein Konto ab, zum Beispiel eigene Kanalpunkte-Belohnungen ohne Affiliate-Status, oder es gibt nichts zu lesen, zum Beispiel keinen Streamplan. Die Zeile nennt den Grund von Twitch |
 | Failed | Bitte als [Issue](https://github.com/dermixer1305/TwitchDock.NET/issues) melden, mit der Zeile aus dem Bericht |
 
 `live-check-report.md` enthält die Ergebnisse ohne Namen, IDs und Zugangsdaten. Die Berechtigungen sind nur lesend, außer für den Chat sowie `channel:moderate` und `moderator:manage:automod`, die Twitch für Bann- und AutoMod-Ereignisse verlangt; das Programm nutzt sie nur zum Abonnieren.
 
 Mit `--listen` läuft es weiter und zeigt jedes eintreffende Ereignis. Folge dem Kanal mit einem Zweitkonto, ändere den Streamtitel, raide ihn oder geh live, um echte Ereignisse zu sehen. Ein echtes Abo oder Bits kosten Geld und sind nicht nötig: „Passed“ bei `channel.subscribe@1` zeigt, dass Twitch das Ereignis zustellen wird, und die [Abnahmetests](testing.md#acceptance-suite) lesen zu jedem Ereignis das Beispiel von Twitch.
 
-Das Programm selbst ist gegen ein lokales Twitch getestet. **Mit einem echten Kanal lief es noch nicht**; die folgenden Ergebnisse stammen aus anderen Prüfungen.
+Das Programm selbst ist gegen ein lokales Twitch getestet.
 
 ### Bisherige Ergebnisse
 
-Am **24.12.2026** bestanden vor der Veröffentlichung von 1.0.0 die Live-Tests, die keine Zugangsdaten brauchen, jeweils 4 von 4 unter .NET 8 und .NET 10: Aufbau einer echten EventSub-Verbindung, öffentlicher Kalender, OpenID-Schlüssel und Fehlermeldungen bei ungültigen Zugangsdaten. Der fünfte Test (Helix-Abfragen mit App-Token) wurde übersprungen, weil er Zugangsdaten einer App braucht; zuletzt bestand er am 09.10.2026.
+Am **24.12.2026** lief das Prüfprogramm vor der Veröffentlichung von 1.0.0 mit einem kleinen echten Kanal (Linux, .NET 10, vertrauliche App ohne Secret): **133 Prüfungen bestanden, 4 lehnte Twitch ab, keine schlug fehl.** Bestanden haben die Anmeldung per Gerätecode, 46 von 49 Helix-Abfragen, alle 78 über WebSocket möglichen EventSub-Abonnements (auch Follows, Abos, verschenkte Abos, Bits und Raids), Senden und Empfangen im Chat über Helix, EventSub und IRC sowie der Widerruf des Tokens. Abgelehnt wurden eigene Kanalpunkte-Belohnungen (nur für Affiliates und Partner), Streamplan und Stream-Marker (auf dem Kanal nicht vorhanden) sowie die Token-Erneuerung, für die Twitch bei einer vertraulichen App das Secret verlangt. Außer Chatnachrichten wurde kein Ereignis ausgelöst.
+
+Am selben Tag bestanden die Live-Tests, die keine Zugangsdaten brauchen, jeweils 4 von 4 unter .NET 8 und .NET 10: Aufbau einer echten EventSub-Verbindung, öffentlicher Kalender, OpenID-Schlüssel und Fehlermeldungen bei ungültigen Zugangsdaten. Der fünfte Test (Helix-Abfragen mit App-Token) wurde übersprungen, weil er Zugangsdaten einer App braucht; zuletzt bestand er am 09.10.2026.
 
 Am **09.10.2026** wurden echte Twitch-Dienste mit eigenen Zugangsdaten und einem Testkanal geprüft. Die automatischen Live-Tests bestanden jeweils **5 von 5 Prüfungen unter .NET 8 und .NET 10**; kein Test wurde übersprungen.
 
@@ -141,4 +157,4 @@ Am **12.10.2026** wurde außerdem die Webhook-Zustellung live geprüft: Über ei
 
 Ebenfalls am **11.10.2026** liefen EventSub-Chat und IRC parallel: IRC-Anmeldung, Kanal betreten, Empfangen und Senden funktionierten, und nach einem rund 30-sekündigen Netzausfall verbanden sich beide Wege selbst neu und legten ihre Abos wieder an. Dabei fiel ein Fehler auf: Eine Benachrichtigung, die knapp nach dem 10-Sekunden-Keepalive-Fenster ankam, ließ den Client neu verbinden, und sie ging verloren. Seit 1.0.0-rc.4 gibt es 5 Sekunden Puffer; ein 10-minütiger Lauf damit blieb durchgehend stabil.
 
-Noch offen sind insbesondere umfassende Tests aller API-Gruppen und Spezialrechte, weiterer Anmeldeverfahren, Token-Erneuerung nach HTTP 401 während des Betriebs, länger laufender Token-Prüfung, wiederholter Webhook-Zustellungen und Widerrufe, Conduits sowie von Twitch angestoßener Session-Wechsel.
+Noch offen sind insbesondere schreibende Operationen außer dem Senden von Chatnachrichten, Spezialrechte, echte Ereignisse außer Chatnachrichten und Kanaländerungen, weiterer Anmeldeverfahren, Token-Erneuerung nach HTTP 401 während des Betriebs, länger laufender Token-Prüfung, wiederholter Webhook-Zustellungen und Widerrufe, Conduits sowie von Twitch angestoßener Session-Wechsel.

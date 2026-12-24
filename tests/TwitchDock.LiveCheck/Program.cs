@@ -59,7 +59,7 @@ await File.WriteAllLinesAsync(file, (string[])[$"# Live check {DateTime.UtcNow:y
     "| Area | Check | Result | Details |", "| --- | --- | --- | --- |",
     .. results.Select(r => $"| {r.Area} | {r.Name} | {r.Outcome} | {r.Details.ReplaceLineEndings(" ").Replace("|", "\\|", StringComparison.Ordinal)} |")]);
 Console.WriteLine();
-Console.WriteLine($"{string.Join(", ", counts)}. \"Declined\" means that Twitch does not offer it to this account, for example polls without affiliate status.");
+Console.WriteLine($"{string.Join(", ", counts)}. \"Declined\" means that Twitch does not offer it to this account, for example custom rewards without affiliate status, or has nothing to read.");
 Console.WriteLine($"The report without names, IDs and credentials is in {Path.GetFullPath(file)}.");
 return results.Any(r => r.Outcome == LiveOutcome.Failed) ? 1 : 0;
 

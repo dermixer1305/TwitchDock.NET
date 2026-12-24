@@ -40,6 +40,7 @@ On Linux on 2026-12-24, with `tools/Test-Release.ps1` (runtimes 8.0 and 10.0):
 - `dotnet pack`: six `1.0.0` packages with icon, per-package descriptions, XML documentation and the README. The package smoke test passed on net8.0 and net10.0 with JSON reflection disabled, and as native linux-x64 executables.
 - `tools/Test-ApiCoverage.ps1 -RequireComplete` passes.
 - `LiveTwitchTests` against the real Twitch: 4 of 5 passed on each framework; the one that needs app credentials was skipped.
+- The [live check](live-verification.md#check-it-with-your-own-channel) with a small channel: 133 passed, 4 declined by Twitch, 0 failed.
 
 On Windows for the release candidates:
 
@@ -53,7 +54,7 @@ Selected real Twitch checks passed: 5 automated live tests on each target framew
 
 ## Not verified yet
 
-- **Broader live Twitch API coverage**: restricted APIs, the authorization code, implicit and OpenID Connect flows, conduits, and reconnects and revocations started by Twitch. The [live check](live-verification.md#check-it-with-your-own-channel) covers sign-in, reading, subscriptions and chat, but has not been run with a real channel yet.
+- **Broader live Twitch API coverage**: restricted APIs, the authorization code, implicit and OpenID Connect flows, conduits, and reconnects and revocations started by Twitch. Subscriptions to all 78 WebSocket event types were accepted live, but only chat messages and channel updates were delivered.
 - **Interactive chat sample**: builds; its new end-to-end onboarding has not been separately live tested. The underlying device login and chat operations were verified by a local harness.
 
 ## Publication

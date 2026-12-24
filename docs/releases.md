@@ -49,10 +49,11 @@ Do not replace an already published version with different packages. Fix the pro
 
 ## Live verification status
 
-Everything below the first group is tested automatically against local servers that follow Twitch's documentation ([testing](testing.md)), but has not been seen working against the real service.
+The open points are tested automatically against local servers that follow Twitch's documentation ([testing](testing.md)), but have not been seen working against the real service.
 
 - [x] App token acquisition, validation and revocation, Helix reads, device login, EventSub chat, chat send, IRC, recovery after a network outage, refresh-token rotation across restarts, webhook delivery ([evidence and limits](live-verification.md)).
-- [ ] Run the [live check](live-verification.md#check-it-with-your-own-channel) with a real channel: refresh after HTTP 401, about 50 Helix reads with a user token, every EventSub type that works over WebSocket, chat over Helix and IRC.
+- [x] [Live check](live-verification.md#check-it-with-your-own-channel) with a small channel (2026-12-24): 46 Helix reads with a user token, subscriptions to all 78 EventSub types that work over WebSocket, chat over Helix, EventSub and IRC. Repeat it before a minor or major version.
+- [ ] Refresh after HTTP 401 in a running session, and delivery of real events other than chat messages and channel updates.
 - [ ] Authorization code flow (with and without PKCE), implicit flow and a complete OpenID Connect login.
 - [ ] Hourly validation over a long session, webhook retries, conduits, session migration and revocation started by Twitch.
 - [ ] Helix writes, and APIs for affiliates, extension owners and game organizations (Channel Points, Bits, Extensions, Drops), which need suitable accounts.
