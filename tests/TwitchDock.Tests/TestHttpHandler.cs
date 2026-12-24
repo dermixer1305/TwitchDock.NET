@@ -44,3 +44,19 @@ internal sealed class StalledContent : HttpContent
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 }
+
+/// <summary>A body whose connection is reset after the first bytes.</summary>
+internal sealed class ResetContent(string prefix = "{") : HttpContent
+{
+    protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => throw new HttpIOException(HttpRequestError.ResponseEnded);
+    protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult<Stream>(new ResetStream(Encoding.UTF8.GetBytes(prefix)));
+    protected override bool TryComputeLength(out long length) { length = 0; return false; }
+
+    private sealed class ResetStream(byte[] bytes) : MemoryStream(bytes, writable: false)
+    {
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => Position < Length
+            ? base.ReadAsync(buffer, cancellationToken)
+            : ValueTask.FromException<int>(new HttpIOException(HttpRequestError.ResponseEnded));
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) => ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    }
+}

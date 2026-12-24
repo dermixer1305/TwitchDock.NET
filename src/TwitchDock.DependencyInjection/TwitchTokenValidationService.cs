@@ -62,6 +62,8 @@ public sealed class TwitchTokenValidationService(TwitchOAuthClient oauth, IAcces
         // RefreshingTokenProvider bounds a hung token endpoint with a TimeoutException.
         TimeoutException => true,
         HttpRequestException { StatusCode: null } => true,
+        // The connection broke while the response body was read.
+        IOException => true,
         HttpRequestException { StatusCode: HttpStatusCode.TooManyRequests } => true,
         HttpRequestException { StatusCode: >= HttpStatusCode.InternalServerError } => true,
         _ => false,

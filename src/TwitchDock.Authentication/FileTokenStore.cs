@@ -102,6 +102,8 @@ public sealed class FileTokenStore
             {
                 await file.WriteAsync(content, cancellationToken).ConfigureAwait(false);
                 await file.FlushAsync(cancellationToken).ConfigureAwait(false);
+                // The rename must never become durable before the content does, or a power loss would leave an empty token file.
+                file.Flush(flushToDisk: true);
             }
             File.Move(temporary, Path, overwrite: true);
         }

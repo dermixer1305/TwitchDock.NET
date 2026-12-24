@@ -36,8 +36,7 @@ public sealed class TwitchHttpClient
         CancellationToken cancellationToken = default)
     {
         using var response = await SendCoreAsync(method, path, query, jsonBody, authorization, cancellationToken).ConfigureAwait(false);
-        await using var stream = await OpenContentAsync(response, cancellationToken).ConfigureAwait(false);
-        return await JsonSerializer.DeserializeAsync(stream, responseType, cancellationToken).ConfigureAwait(false)
+        return await ReadContentAsync(response, (stream, ct) => JsonSerializer.DeserializeAsync(stream, responseType, ct), cancellationToken).ConfigureAwait(false)
             ?? throw new JsonException("Twitch returned an empty JSON response.");
     }
 
@@ -54,16 +53,34 @@ public sealed class TwitchHttpClient
         IEnumerable<KeyValuePair<string, string?>>? query = null, bool authenticated = true, CancellationToken cancellationToken = default)
     {
         using var response = await SendCoreAsync(method, path, query, null, null, cancellationToken, authenticated).ConfigureAwait(false);
-        using var reader = new StreamReader(await OpenContentAsync(response, cancellationToken).ConfigureAwait(false), ResponseEncoding(response.Content), detectEncodingFromByteOrderMarks: true);
-        return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
+        return await ReadContentAsync(response, async (stream, ct) =>
+        {
+            using var reader = new StreamReader(stream, ResponseEncoding(response.Content), detectEncodingFromByteOrderMarks: true);
+            return await reader.ReadToEndAsync(ct).ConfigureAwait(false);
+        }, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Opens the response body, enforcing <see cref="TwitchHttpOptions.MaxResponseContentBytes"/> for declared and chunked lengths.</summary>
-    private async Task<Stream> OpenContentAsync(HttpResponseMessage response, CancellationToken ct)
+    /// <summary>
+    /// Reads the response body, enforcing <see cref="TwitchHttpOptions.MaxResponseContentBytes"/> for declared and chunked lengths.
+    /// HttpClient.Timeout ends when the headers arrive (ResponseHeadersRead), so the same timeout is applied to the body and
+    /// surfaces like HttpClient's own timeout; otherwise a stalled connection would block the caller forever.
+    /// </summary>
+    private async Task<T> ReadContentAsync<T>(HttpResponseMessage response, Func<Stream, CancellationToken, ValueTask<T>> read, CancellationToken ct)
     {
         var limit = _options.MaxResponseContentBytes;
         if (response.Content.Headers.ContentLength > limit) throw BoundedReadStream.TooLarge(limit);
-        return new BoundedReadStream(await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false), limit);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(_http.Timeout);
+        try
+        {
+            await using var stream = new BoundedReadStream(await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false), limit);
+            return await read(stream, timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            var message = $"The Twitch API response body did not arrive within {_http.Timeout.TotalSeconds} seconds.";
+            throw new TaskCanceledException(message, new TimeoutException(message, ex));
+        }
     }
 
     private static Encoding ResponseEncoding(HttpContent content)
@@ -151,8 +168,7 @@ public sealed class TwitchHttpClient
                 var message = $"Twitch API returned HTTP {(int)response.StatusCode}.";
                 try
                 {
-                    await using var stream = await OpenContentAsync(response, ct).ConfigureAwait(false);
-                    using var document = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
+                    using var document = await ReadContentAsync(response, async (stream, token) => await JsonDocument.ParseAsync(stream, cancellationToken: token).ConfigureAwait(false), ct).ConfigureAwait(false);
                     if (document.RootElement.ValueKind == JsonValueKind.Object)
                     {
                         if (document.RootElement.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String) error = e.GetString();
@@ -162,7 +178,10 @@ public sealed class TwitchHttpClient
                             existingSubscriptionId = id.GetString();
                     }
                 }
-                catch (Exception ex) when (ex is JsonException or InvalidDataException) { /* Preserve status for non-JSON or oversized upstream errors. */ }
+                catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException || ex is OperationCanceledException && !ct.IsCancellationRequested)
+                {
+                    // Preserve the status when the upstream error is not JSON, is oversized, breaks off or never arrives.
+                }
                 var requestId = response.Headers.TryGetValues("Twitch-Trace-Id", out var ids) ? ids.FirstOrDefault() : null;
                 // A 429 that is not retried tells the caller how long Twitch asked to wait.
                 var retryAfter = response.StatusCode == HttpStatusCode.TooManyRequests ? advertisedDelay : null;

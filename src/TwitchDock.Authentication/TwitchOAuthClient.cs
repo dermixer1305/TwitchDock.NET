@@ -279,7 +279,10 @@ public sealed partial class TwitchOAuthClient
             if (json.RootElement.ValueKind == JsonValueKind.Object && json.RootElement.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String)
                 error = KnownOAuthMessage(m.GetString()) ?? error;
         }
-        catch (Exception ex) when (ex is JsonException or InvalidDataException) { /* Keep the status for non-JSON or oversized errors. */ }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException || ex is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            // Keep the status when the error is not JSON, is oversized, breaks off or never arrives.
+        }
         var reason = string.IsNullOrEmpty(error) ? "" : $" ({error})";
         throw new TwitchApiException(response.StatusCode, error, $"Twitch OAuth request failed with HTTP {(int)response.StatusCode}{reason}.");
     }
